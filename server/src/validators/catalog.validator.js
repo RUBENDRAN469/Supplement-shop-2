@@ -76,7 +76,7 @@ export const productListQuerySchema = z
       ])
       .default('featured'),
     page: z.coerce.number().int().min(1).default(1),
-    limit: z.coerce.number().int().min(1).max(50).default(12),
+    limit: z.coerce.number().int().min(1).max(100).default(12),
   })
   .refine(
     (data) =>

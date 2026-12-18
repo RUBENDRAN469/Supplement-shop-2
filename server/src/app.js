@@ -105,7 +105,7 @@ export const createApp = () => {
       const [categories, brands, productsRes] = await Promise.all([
         listCategories(),
         listBrands(),
-        listProducts({ limit: 50, page: 1 }),
+        listProducts({ limit: 100, page: 1 }),
       ]);
       const staticPaths = [
         '/',

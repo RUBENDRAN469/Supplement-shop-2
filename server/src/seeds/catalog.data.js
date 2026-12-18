@@ -143,6 +143,51 @@ export const BRANDS_DATA = [
       'American Muscle Nutrition delivers high-purity whey isolates, creatine monohydrate, plant protein, and electrolyte powders.',
     isHouseBrand: false,
   },
+  {
+    name: 'Rule 1 Proteins',
+    slug: 'rule-1-proteins',
+    countryOfOrigin: 'USA',
+    tagline: 'Clean-label whey isolates, casein, gainers, and athletic hydration mixes.',
+    description:
+      'Rule 1 Proteins manufactures high-purity whey protein isolate, casein, clean mass gainers, and amino hydration formulas in the USA.',
+    isHouseBrand: false,
+  },
+  {
+    name: 'Gaspari Nutrition',
+    slug: 'gaspari-nutrition',
+    countryOfOrigin: 'USA',
+    tagline: 'Heritage sports nutrition formulas led by Proven Whey and SuperPump.',
+    description:
+      'Gaspari Nutrition delivers whey isolate blends, pre-workouts, essential amino acids, and athletic multivitamin complexes.',
+    isHouseBrand: false,
+  },
+  {
+    name: '1UP Nutrition',
+    slug: '1up-nutrition',
+    countryOfOrigin: 'USA',
+    tagline: 'Flavoured performance pre-workouts and creatine complexes.',
+    description:
+      '1UP Nutrition formulates specialty creatine combinations, hydration blends, and pre-training performance powders.',
+    isHouseBrand: false,
+  },
+  {
+    name: 'Bigmuscles Nutrition',
+    slug: 'bigmuscles-nutrition',
+    countryOfOrigin: 'India',
+    tagline: 'Indian sports nutrition whey blends, mass gainers, and plant isolates.',
+    description:
+      'Bigmuscles Nutrition supplies whey concentrate-isolate blends, high-calorie gainers, and plant proteins across India.',
+    isHouseBrand: false,
+  },
+  {
+    name: 'Wellcore',
+    slug: 'wellcore',
+    countryOfOrigin: 'India',
+    tagline: 'Micronised creatine monohydrate in crisp fruit flavours and unflavoured.',
+    description:
+      'Wellcore specializes in micronised creatine monohydrate formulated for fast dissolution and athletic strength programs.',
+    isHouseBrand: false,
+  },
 ];
 
 const realImg = (url, alt, angle = 'front', isPrimary = false, sourceType = 'authorized_distributor') => ({
@@ -3394,6 +3439,1198 @@ export const PRODUCTS_DATA = [
           realImg(
             'https://cdn.shopify.com/s/files/1/0583/1897/9137/files/6515ROC617.png?v=1706633190',
             'American Muscle Electrolyte Formula 312 g',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+    ],
+  },
+  // WAVE 2 EXPANSION (49 - 66)
+  {
+    name: 'Rule 1 R1 Protein Whey Isolate',
+    slug: 'rule-1-r1-protein-whey-isolate',
+    brandSlug: 'rule-1-proteins',
+    categorySlug: 'whey-isolate',
+    formFactor: 'tub',
+    isFeatured: true,
+    isBestSeller: true,
+    shortDescription:
+      'Fast-acting whey protein isolate and hydrolysate formula with minimal carbs and fats.',
+    description:
+      'Rule 1 R1 Protein combines ultra-pure whey protein isolate and hydrolyzed whey isolate. Refer to the physical US tub label for exact supplement facts, amino acid profile, and allergen disclosures.',
+    images: [
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0052/6657/1334/files/r1pwi_1.5lb_chocolate-fudge-front_2636b191-776e-4255-921c-47dba8b3cc65.png?v=1787252453',
+        'Rule 1 R1 Protein Whey Isolate Chocolate Fudge Tub',
+        'front',
+        true,
+        'official_brand'
+      ),
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0052/6657/1334/files/r1pwi_1.5lb_milk-chocolate-front.png?v=1777910205',
+        'Rule 1 R1 Protein Whey Isolate Milk Chocolate Variant',
+        'side',
+        false,
+        'official_brand'
+      ),
+    ],
+    variants: [
+      {
+        sku: 'R1-PWI-CF-680',
+        flavour: 'Chocolate Fudge',
+        sizeLabel: '680 g (1.5 lbs)',
+        weightGrams: 680,
+        priceInr: 3825,
+        mrpInr: 3825,
+        stock: 15,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0052/6657/1334/files/r1pwi_1.5lb_chocolate-fudge-front_2636b191-776e-4255-921c-47dba8b3cc65.png?v=1787252453',
+            'Rule 1 R1 Protein Chocolate Fudge 1.5 lb',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+      {
+        sku: 'R1-PWI-CF-907',
+        flavour: 'Chocolate Fudge',
+        sizeLabel: '907 g (2 lbs)',
+        weightGrams: 907,
+        priceInr: 5525,
+        mrpInr: 5525,
+        stock: 18,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0052/6657/1334/files/r1pwi_1.5lb_chocolate-fudge-front_2636b191-776e-4255-921c-47dba8b3cc65.png?v=1787252453',
+            'Rule 1 R1 Protein Chocolate Fudge 2 lb',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+      {
+        sku: 'R1-PWI-CF-1360',
+        flavour: 'Chocolate Fudge',
+        sizeLabel: '1.36 kg (3 lbs)',
+        weightGrams: 1360,
+        priceInr: 7649,
+        mrpInr: 7649,
+        stock: 10,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0052/6657/1334/files/r1pwi_1.5lb_chocolate-fudge-front_2636b191-776e-4255-921c-47dba8b3cc65.png?v=1787252453',
+            'Rule 1 R1 Protein Chocolate Fudge 3 lb',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    name: 'Rule 1 Whey Blend Protein',
+    slug: 'rule-1-whey-protein',
+    brandSlug: 'rule-1-proteins',
+    categorySlug: 'whey-protein',
+    formFactor: 'tub',
+    isFeatured: false,
+    isBestSeller: false,
+    shortDescription:
+      'Three-whey blend combining concentrates, isolates, and hydrolysates for everyday recovery.',
+    description:
+      'Rule 1 Whey Blend Protein delivers rich Chocolate Fudge shakes across flexible tub sizes. Refer to the physical US tub label for exact supplement facts and batch details.',
+    images: [
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0052/6657/1334/files/wp_2lb_chocolate-fudge-front.png?v=1778100173',
+        'Rule 1 Whey Blend Protein Chocolate Fudge 2 lb Tub',
+        'front',
+        true,
+        'official_brand'
+      ),
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0052/6657/1334/files/whey-protein_2lb_cafe-mocha_front.png?v=1761313185',
+        'Rule 1 Whey Blend Protein Cafe Mocha Variant',
+        'side',
+        false,
+        'official_brand'
+      ),
+    ],
+    variants: [
+      {
+        sku: 'R1-WP-CF-680',
+        flavour: 'Chocolate Fudge',
+        sizeLabel: '680 g (1.5 lbs)',
+        weightGrams: 680,
+        priceInr: 3649,
+        mrpInr: 3649,
+        stock: 16,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0052/6657/1334/files/wp_2lb_chocolate-fudge-front.png?v=1778100173',
+            'Rule 1 Whey Protein Chocolate Fudge 1.5 lb',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+      {
+        sku: 'R1-WP-CF-907',
+        flavour: 'Chocolate Fudge',
+        sizeLabel: '907 g (2 lbs)',
+        weightGrams: 907,
+        priceInr: 4675,
+        mrpInr: 4675,
+        stock: 14,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0052/6657/1334/files/wp_2lb_chocolate-fudge-front.png?v=1778100173',
+            'Rule 1 Whey Protein Chocolate Fudge 2 lb',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    name: 'Rule 1 Micellar Casein Protein',
+    slug: 'rule-1-casein-protein',
+    brandSlug: 'rule-1-proteins',
+    categorySlug: 'casein-night-protein',
+    formFactor: 'tub',
+    isFeatured: false,
+    isBestSeller: false,
+    shortDescription:
+      'Slow-digesting 100% micellar casein shake designed for overnight amino acid release.',
+    description:
+      'Rule 1 Casein Protein provides sustained protein digestion between meals or before sleep. Refer to the physical US tub label for exact supplement facts and serving directions.',
+    images: [
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0052/6657/1334/files/casein-protein_2lb_chocolate-fudge_front.png?v=1775857616',
+        'Rule 1 Casein Protein Chocolate Fudge 2 lb Tub',
+        'front',
+        true,
+        'official_brand'
+      ),
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0052/6657/1334/files/casein-protein_4lb_chocolate-fudge_front.png?v=1775857616',
+        'Rule 1 Casein Protein Chocolate Fudge 4 lb Tub',
+        'side',
+        false,
+        'official_brand'
+      ),
+    ],
+    variants: [
+      {
+        sku: 'R1-CAS-CF-907',
+        flavour: 'Chocolate Fudge',
+        sizeLabel: '907 g (2 lbs)',
+        weightGrams: 907,
+        priceInr: 2975,
+        mrpInr: 2975,
+        stock: 14,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0052/6657/1334/files/casein-protein_2lb_chocolate-fudge_front.png?v=1775857616',
+            'Rule 1 Casein Protein Chocolate Fudge 2 lb',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+      {
+        sku: 'R1-CAS-CF-1814',
+        flavour: 'Chocolate Fudge',
+        sizeLabel: '1.81 kg (4 lbs)',
+        weightGrams: 1814,
+        priceInr: 5525,
+        mrpInr: 5525,
+        stock: 8,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0052/6657/1334/files/casein-protein_4lb_chocolate-fudge_front.png?v=1775857616',
+            'Rule 1 Casein Protein Chocolate Fudge 4 lb',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    name: 'Rule 1 Clean Gainer',
+    slug: 'rule-1-clean-gainer',
+    brandSlug: 'rule-1-proteins',
+    categorySlug: 'mass-gainers',
+    formFactor: 'tub',
+    isFeatured: false,
+    isBestSeller: false,
+    shortDescription:
+      'Calorie-dense clean mass gainer combining protein and whole-food complex carbohydrates.',
+    description:
+      'Rule 1 Clean Gainer supports lean caloric surplus targets in Vanilla Ice Cream flavour. Refer to the physical US tub label for exact macronutrient values and scoop directions.',
+    images: [
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0052/6657/1334/files/clean-gainer_5lb_vanilla-ice-cream_front.png?v=1752520458',
+        'Rule 1 Clean Gainer Vanilla Ice Cream 5 lb Tub',
+        'front',
+        true,
+        'official_brand'
+      ),
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0052/6657/1334/files/Amazon-ProductImage-R1CleanGainer-10lb-Vanilla.png?v=1752520542',
+        'Rule 1 Clean Gainer Vanilla 10 lb Bag',
+        'side',
+        false,
+        'official_brand'
+      ),
+    ],
+    variants: [
+      {
+        sku: 'R1-CG-VIC-15',
+        flavour: 'Vanilla Ice Cream',
+        sizeLabel: '2.27 kg (15 Servings)',
+        weightGrams: 2270,
+        priceInr: 4675,
+        mrpInr: 4675,
+        stock: 11,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0052/6657/1334/files/clean-gainer_5lb_vanilla-ice-cream_front.png?v=1752520458',
+            'Rule 1 Clean Gainer Vanilla Ice Cream 15 Servings',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+      {
+        sku: 'R1-CG-VIC-30',
+        flavour: 'Vanilla Ice Cream',
+        sizeLabel: '4.54 kg (30 Servings)',
+        weightGrams: 4540,
+        priceInr: 7649,
+        mrpInr: 7649,
+        stock: 6,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0052/6657/1334/files/Amazon-ProductImage-R1CleanGainer-10lb-Vanilla.png?v=1752520542',
+            'Rule 1 Clean Gainer Vanilla Ice Cream 30 Servings',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    name: 'Rule 1 Hydration Electrolytes',
+    slug: 'rule-1-hydration-electrolytes',
+    brandSlug: 'rule-1-proteins',
+    categorySlug: 'electrolytes',
+    formFactor: 'tub',
+    isFeatured: false,
+    isBestSeller: false,
+    shortDescription:
+      '40-serving watermelon electrolyte mix formulated for endurance and daily hydration.',
+    description:
+      'Rule 1 Hydration supplies mineral electrolytes in a refreshing Watermelon mix. Refer to the physical US tub label for exact sodium, potassium, and vitamin amounts.',
+    images: [
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0052/6657/1334/files/Hydration_Watermelon-front_60f4cef9-09ee-45cf-a09e-14821600065a.png?v=1782241981',
+        'Rule 1 Hydration Watermelon 40 Servings Tub',
+        'front',
+        true,
+        'official_brand'
+      ),
+    ],
+    variants: [
+      {
+        sku: 'R1-HYD-WM-40',
+        flavour: 'Watermelon',
+        sizeLabel: '40 Servings',
+        priceInr: 1699,
+        mrpInr: 1699,
+        stock: 20,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0052/6657/1334/files/Hydration_Watermelon-front_60f4cef9-09ee-45cf-a09e-14821600065a.png?v=1782241981',
+            'Rule 1 Hydration Watermelon 40 Servings',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    name: 'Gaspari Proven Whey Isolate',
+    slug: 'gaspari-proven-whey-isolate',
+    brandSlug: 'gaspari-nutrition',
+    categorySlug: 'whey-isolate',
+    formFactor: 'tub',
+    isFeatured: true,
+    isBestSeller: false,
+    shortDescription:
+      'Cold-processed hydrolyzed whey protein isolate in classic Chocolate and Neapolitan flavours.',
+    description:
+      'Gaspari Nutrition Proven Whey provides hydrolyzed whey isolate protein for rapid recovery. Refer to the physical US tub label for exact supplement facts and allergen declarations.',
+    images: [
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0288/7738/9955/files/Proven_Whey_2_LB_Chocolate.png?v=1762526127',
+        'Gaspari Proven Whey 2 lb Chocolate Tub',
+        'front',
+        true,
+        'official_brand'
+      ),
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0288/7738/9955/files/Proven-WHEY-01.jpg?v=1748263435',
+        'Gaspari Proven Whey Formula Highlights',
+        'side',
+        false,
+        'official_brand'
+      ),
+    ],
+    variants: [
+      {
+        sku: 'GSP-PW-NEO-907',
+        flavour: 'Neapolitan',
+        sizeLabel: '907 g (2 lbs)',
+        weightGrams: 907,
+        priceInr: 4599,
+        mrpInr: 6459,
+        stock: 13,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0288/7738/9955/files/Proven_Whey_2_LB_Chocolate.png?v=1762526127',
+            'Gaspari Proven Whey Neapolitan 2 lb',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+      {
+        sku: 'GSP-PW-NEO-1814',
+        flavour: 'Neapolitan',
+        sizeLabel: '1.81 kg (4 lbs)',
+        weightGrams: 1814,
+        priceInr: 8159,
+        mrpInr: 10199,
+        stock: 7,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0288/7738/9955/files/Proven_Whey_2_LB_Chocolate.png?v=1762526127',
+            'Gaspari Proven Whey Neapolitan 4 lb',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    name: 'Gaspari SuperPump Max Pre-Workout',
+    slug: 'gaspari-superpump-max-pre-workout',
+    brandSlug: 'gaspari-nutrition',
+    categorySlug: 'pre-workout',
+    formFactor: 'tub',
+    isFeatured: false,
+    isBestSeller: false,
+    shortDescription:
+      '40-serving pre-training powder built for endurance capacity and nitric oxide pump.',
+    description:
+      'Gaspari SuperPump Max delivers 40 full servings in crisp citrus and grape flavours. Refer to the physical US tub label for exact caffeine and amino acid quantities.',
+    images: [
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0288/7738/9955/files/SuperPump_Max_Watermelon-Front.png?v=1762526138',
+        'Gaspari SuperPump Max Pre-Workout Tub',
+        'front',
+        true,
+        'official_brand'
+      ),
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0288/7738/9955/files/SuperPump-Max-01.jpg?v=1746468622',
+        'Gaspari SuperPump Max Label Details',
+        'side',
+        false,
+        'official_brand'
+      ),
+    ],
+    variants: [
+      {
+        sku: 'GSP-SPM-OC-40',
+        flavour: 'Orange Cooler',
+        sizeLabel: '680 g (40 Servings)',
+        weightGrams: 680,
+        priceInr: 3485,
+        mrpInr: 3485,
+        stock: 12,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0288/7738/9955/files/SuperPump_Max_Watermelon-Front.png?v=1762526138',
+            'Gaspari SuperPump Max Orange Cooler 40 Servings',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+      {
+        sku: 'GSP-SPM-GC-40',
+        flavour: 'Grape Cooler',
+        sizeLabel: '680 g (40 Servings)',
+        weightGrams: 680,
+        priceInr: 3485,
+        mrpInr: 3485,
+        stock: 10,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0288/7738/9955/files/SuperPump_Max_Watermelon-Front.png?v=1762526138',
+            'Gaspari SuperPump Max Grape Cooler 40 Servings',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    name: 'Gaspari Anavite Athletic Multivitamin',
+    slug: 'gaspari-anavite-multivitamin',
+    brandSlug: 'gaspari-nutrition',
+    categorySlug: 'multivitamins',
+    formFactor: 'bottle',
+    isFeatured: false,
+    isBestSeller: false,
+    shortDescription:
+      'High-potency multivitamin tablet complex tailored for strength and conditioning athletes.',
+    description:
+      'Gaspari Anavite Tablets combine daily vitamins and chelated minerals in 30- and 60-serving bottles. Refer to the physical bottle label for exact nutrient quantities.',
+    images: [
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0288/7738/9955/files/Anavite_60Serv-Front.png?v=1753131773',
+        'Gaspari Anavite Multivitamin 60 Servings Bottle',
+        'front',
+        true,
+        'official_brand'
+      ),
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0288/7738/9955/files/anavite-03.jpg?v=1753131773',
+        'Gaspari Anavite Multivitamin Supplement Facts',
+        'side',
+        false,
+        'official_brand'
+      ),
+    ],
+    variants: [
+      {
+        sku: 'GSP-ANV-90T',
+        flavour: 'Unflavoured',
+        sizeLabel: '90 Tablets (30 Servings)',
+        weightGrams: 227,
+        priceInr: 1869,
+        mrpInr: 1869,
+        stock: 16,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0288/7738/9955/files/Anavite_60Serv-Front.png?v=1753131773',
+            'Gaspari Anavite 90 Tablets',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+      {
+        sku: 'GSP-ANV-180T',
+        flavour: 'Unflavoured',
+        sizeLabel: '180 Tablets (60 Servings)',
+        weightGrams: 454,
+        priceInr: 3145,
+        mrpInr: 3145,
+        stock: 11,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0288/7738/9955/files/Anavite_60Serv-Front.png?v=1753131773',
+            'Gaspari Anavite 180 Tablets',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    name: 'Gaspari Proven EAAs Essential Amino Acids',
+    slug: 'gaspari-proven-eaas',
+    brandSlug: 'gaspari-nutrition',
+    categorySlug: 'bcaa-and-eaa',
+    formFactor: 'tub',
+    isFeatured: false,
+    isBestSeller: false,
+    shortDescription:
+      'Complete 9-essential-amino-acid intra-workout powder in crisp tropical fruit flavours.',
+    description:
+      'Gaspari Proven EAAs delivers all 9 essential amino acids in 30-serving tubs. Refer to the physical US tub label for exact amino gram breakdown and hydration minerals.',
+    images: [
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0288/7738/9955/files/GASP-PROVENEAAS-Strawberry_KIWI.png?v=1778525184',
+        'Gaspari Proven EAAs Strawberry Kiwi 30 Servings Tub',
+        'front',
+        true,
+        'official_brand'
+      ),
+    ],
+    variants: [
+      {
+        sku: 'GSP-EAA-SK-30',
+        flavour: 'Strawberry Kiwi',
+        sizeLabel: '482 g (30 Servings)',
+        weightGrams: 482,
+        priceInr: 3059,
+        mrpInr: 3059,
+        stock: 15,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0288/7738/9955/files/GASP-PROVENEAAS-Strawberry_KIWI.png?v=1778525184',
+            'Gaspari Proven EAAs Strawberry Kiwi',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+      {
+        sku: 'GSP-EAA-BA-30',
+        flavour: 'Blueberry Acai',
+        sizeLabel: '482 g (30 Servings)',
+        weightGrams: 482,
+        priceInr: 3059,
+        mrpInr: 3059,
+        stock: 12,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0288/7738/9955/files/GASP-PROVENEAAS-Strawberry_KIWI.png?v=1778525184',
+            'Gaspari Proven EAAs Blueberry Acai',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    name: '1UP Nutrition Creatine + Magnesium L-Threonate',
+    slug: '1up-nutrition-creatine-magnesium-l-threonate',
+    brandSlug: '1up-nutrition',
+    categorySlug: 'creatine-monohydrate',
+    formFactor: 'tub',
+    isFeatured: true,
+    isBestSeller: false,
+    shortDescription:
+      'Dual-action creatine and Magtein magnesium complex in refreshing fruit flavours.',
+    description:
+      '1UP Nutrition Creatine + Magnesium L-Threonate pairs strength-focused creatine with bioavailable magnesium. Refer to the physical US tub label for exact supplement facts.',
+    images: [
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0330/6521/files/CREATINE_MAGNESIUML-THREONATE-STRAWBERRYWATERMELONV2.png?v=1793974025',
+        '1UP Nutrition Creatine + Magnesium L-Threonate Strawberry Watermelon',
+        'front',
+        true,
+        'official_brand'
+      ),
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0330/6521/files/CREATINE_MAGNESIUML-THREONATE-PINKLEMONADEV2_3c09cbc9-4dd0-43f9-b9b3-21e21557df43.png?v=1793798898',
+        '1UP Nutrition Creatine + Magnesium L-Threonate Pink Lemonade',
+        'side',
+        false,
+        'official_brand'
+      ),
+    ],
+    variants: [
+      {
+        sku: '1UP-CMT-SW-363',
+        flavour: 'Strawberry Watermelon',
+        sizeLabel: '363 g',
+        weightGrams: 363,
+        priceInr: 5099,
+        mrpInr: 5099,
+        stock: 14,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0330/6521/files/CREATINE_MAGNESIUML-THREONATE-STRAWBERRYWATERMELONV2.png?v=1793974025',
+            '1UP Creatine + Magnesium Strawberry Watermelon',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+      {
+        sku: '1UP-CMT-PL-363',
+        flavour: 'Pink Lemonade',
+        sizeLabel: '363 g',
+        weightGrams: 363,
+        priceInr: 5099,
+        mrpInr: 5099,
+        stock: 11,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0330/6521/files/CREATINE_MAGNESIUML-THREONATE-PINKLEMONADEV2_3c09cbc9-4dd0-43f9-b9b3-21e21557df43.png?v=1793798898',
+            '1UP Creatine + Magnesium Pink Lemonade',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    name: '1UP Nutrition Creatine + Hydration',
+    slug: '1up-nutrition-creatine-hydration',
+    brandSlug: '1up-nutrition',
+    categorySlug: 'electrolytes',
+    formFactor: 'tub',
+    isFeatured: false,
+    isBestSeller: false,
+    shortDescription:
+      'Combined creatine and electrolyte hydration formula for high-sweat training blocks.',
+    description:
+      '1UP Nutrition Creatine + Hydration supports cellular hydration and electrolyte balance during intense sessions. Refer to the physical US tub label for exact supplement facts.',
+    images: [
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0330/6521/files/CREATINE_HYDRATION-FRESHWATERMELONV2_178f424e-6f9f-48e2-a9a5-aff95be5c09f.png?v=1793799781',
+        '1UP Nutrition Creatine + Hydration Fresh Watermelon Tub',
+        'front',
+        true,
+        'official_brand'
+      ),
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0330/6521/files/CREATINE_HYDRATIONPINEAPPLEPASSIONFRUITV2_42db4620-37ee-4e75-a00d-59d4aa3c1cc8.png?v=1793799801',
+        '1UP Nutrition Creatine + Hydration Pineapple Passion Fruit',
+        'side',
+        false,
+        'official_brand'
+      ),
+    ],
+    variants: [
+      {
+        sku: '1UP-CH-FW-363',
+        flavour: 'Fresh Watermelon',
+        sizeLabel: '363 g',
+        weightGrams: 363,
+        priceInr: 4675,
+        mrpInr: 4675,
+        stock: 13,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0330/6521/files/CREATINE_HYDRATION-FRESHWATERMELONV2_178f424e-6f9f-48e2-a9a5-aff95be5c09f.png?v=1793799781',
+            '1UP Creatine + Hydration Fresh Watermelon',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+      {
+        sku: '1UP-CH-PP-363',
+        flavour: 'Pineapple Passion Fruit',
+        sizeLabel: '363 g',
+        weightGrams: 363,
+        priceInr: 4675,
+        mrpInr: 4675,
+        stock: 10,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0330/6521/files/CREATINE_HYDRATIONPINEAPPLEPASSIONFRUITV2_42db4620-37ee-4e75-a00d-59d4aa3c1cc8.png?v=1793799801',
+            '1UP Creatine + Hydration Pineapple Passion Fruit',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    name: '1UP Nutrition Pre-Workout Tone & Define',
+    slug: '1up-nutrition-pre-workout-tone-define',
+    brandSlug: '1up-nutrition',
+    categorySlug: 'pre-workout',
+    formFactor: 'tub',
+    isFeatured: false,
+    isBestSeller: false,
+    shortDescription:
+      'Thermogenic-style pre-workout powder crafted for training energy and focus.',
+    description:
+      '1UP Nutrition Pre-Workout Tone & Define supplies pre-training energy in Spicy Pineapple Margarita and Sour Watermelon. Refer to the physical US tub label for exact caffeine warnings.',
+    images: [
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0330/6521/files/1UPPRETONEANDDEFINE-SPICYPINEAPPLEMARGARITA_cb4da5d6-4793-4fa8-8d26-ccde9646524f.png?v=1793974127',
+        '1UP Nutrition Pre-Workout Tone & Define Spicy Pineapple Margarita',
+        'front',
+        true,
+        'official_brand'
+      ),
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0330/6521/files/1UPPRETONEANDDEFINE-SOURWATERMELON_c39f40f6-d1ca-498c-b270-af6f6f03b639.png?v=1788361958',
+        '1UP Nutrition Pre-Workout Tone & Define Sour Watermelon',
+        'side',
+        false,
+        'official_brand'
+      ),
+    ],
+    variants: [
+      {
+        sku: '1UP-PTD-SPM-340',
+        flavour: 'Spicy Pineapple Margarita',
+        sizeLabel: '340 g',
+        weightGrams: 340,
+        priceInr: 5099,
+        mrpInr: 5099,
+        stock: 12,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0330/6521/files/1UPPRETONEANDDEFINE-SPICYPINEAPPLEMARGARITA_cb4da5d6-4793-4fa8-8d26-ccde9646524f.png?v=1793974127',
+            '1UP Pre-Workout Tone & Define Spicy Pineapple Margarita',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+      {
+        sku: '1UP-PTD-SW-340',
+        flavour: 'Sour Watermelon',
+        sizeLabel: '340 g',
+        weightGrams: 340,
+        priceInr: 5099,
+        mrpInr: 5099,
+        stock: 9,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0330/6521/files/1UPPRETONEANDDEFINE-SOURWATERMELON_c39f40f6-d1ca-498c-b270-af6f6f03b639.png?v=1788361958',
+            '1UP Pre-Workout Tone & Define Sour Watermelon',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    name: 'Bigmuscles Magnum Whey Protein',
+    slug: 'bigmuscles-magnum-whey-protein',
+    brandSlug: 'bigmuscles-nutrition',
+    categorySlug: 'whey-protein',
+    formFactor: 'tub',
+    isFeatured: false,
+    isBestSeller: true,
+    shortDescription:
+      'Isolate and concentrate whey blend in Rich Chocolate and Malai Kulfi flavours.',
+    description:
+      'Bigmuscles Nutrition Magnum Whey combines whey isolate and concentrate for daily post-workout shakes. Refer to the physical tub label for exact nutritional values and batch verification.',
+    images: [
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0291/3743/6771/files/Magnum-Whey_jpg.jpg?v=1791797141',
+        'Bigmuscles Magnum Whey Protein Tub',
+        'front',
+        true,
+        'official_brand'
+      ),
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0291/3743/6771/files/Artboard4.jpg?v=1791796108',
+        'Bigmuscles Magnum Whey Supplement Information',
+        'side',
+        false,
+        'official_brand'
+      ),
+    ],
+    variants: [
+      {
+        sku: 'BMN-MW-RC-1000',
+        flavour: 'Rich Chocolate',
+        sizeLabel: '1 kg',
+        weightGrams: 1000,
+        priceInr: 3499,
+        mrpInr: 3999,
+        stock: 22,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0291/3743/6771/files/Magnum-Whey_jpg.jpg?v=1791797141',
+            'Bigmuscles Magnum Whey Rich Chocolate 1 kg',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+      {
+        sku: 'BMN-MW-RC-2000',
+        flavour: 'Rich Chocolate',
+        sizeLabel: '2 kg',
+        weightGrams: 2000,
+        priceInr: 6499,
+        mrpInr: 7499,
+        stock: 14,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0291/3743/6771/files/Magnum-Whey_jpg.jpg?v=1791797141',
+            'Bigmuscles Magnum Whey Rich Chocolate 2 kg',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+      {
+        sku: 'BMN-MW-MK-1000',
+        flavour: 'Malai Kulfi',
+        sizeLabel: '1 kg',
+        weightGrams: 1000,
+        priceInr: 3499,
+        mrpInr: 3999,
+        stock: 16,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0291/3743/6771/files/Magnum-Whey_jpg.jpg?v=1791797141',
+            'Bigmuscles Magnum Whey Malai Kulfi 1 kg',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    name: 'Bigmuscles Titan Whey Blend',
+    slug: 'bigmuscles-titan-whey-blend',
+    brandSlug: 'bigmuscles-nutrition',
+    categorySlug: 'whey-protein',
+    formFactor: 'tub',
+    isFeatured: false,
+    isBestSeller: false,
+    shortDescription:
+      'Everyday whey blend protein crafted in Rich Chocolate and Malai Kulfi flavours.',
+    description:
+      'Bigmuscles Nutrition Titan Whey supports daily protein replenishment across 1 kg and 2 kg packs. Refer to the physical tub label for exact macronutrient details.',
+    images: [
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0291/3743/6771/files/Artboard_13.jpg?v=1791792511',
+        'Bigmuscles Titan Whey Blend Protein Tub',
+        'front',
+        true,
+        'official_brand'
+      ),
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0291/3743/6771/files/Artboard14.jpg?v=1791792619',
+        'Bigmuscles Titan Whey Blend Label Details',
+        'side',
+        false,
+        'official_brand'
+      ),
+    ],
+    variants: [
+      {
+        sku: 'BMN-TW-RC-1000',
+        flavour: 'Rich Chocolate',
+        sizeLabel: '1 kg',
+        weightGrams: 1000,
+        priceInr: 3599,
+        mrpInr: 3599,
+        stock: 18,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0291/3743/6771/files/Artboard_13.jpg?v=1791792511',
+            'Bigmuscles Titan Whey Rich Chocolate 1 kg',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+      {
+        sku: 'BMN-TW-MK-2000',
+        flavour: 'Malai Kulfi',
+        sizeLabel: '2 kg',
+        weightGrams: 2000,
+        priceInr: 6499,
+        mrpInr: 6499,
+        stock: 10,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0291/3743/6771/files/Artboard_13.jpg?v=1791792511',
+            'Bigmuscles Titan Whey Malai Kulfi 2 kg',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    name: 'Bigmuscles Mass Forge High Calorie Gainer',
+    slug: 'bigmuscles-mass-forge-gainer',
+    brandSlug: 'bigmuscles-nutrition',
+    categorySlug: 'mass-gainers',
+    formFactor: 'tub',
+    isFeatured: false,
+    isBestSeller: false,
+    shortDescription:
+      'High-calorie 2.7 kg weight gainer formulated for bulking and weight gain diets.',
+    description:
+      'Bigmuscles Nutrition Mass Forge provides calorie-dense shakes in 2.7 kg tubs. Refer to the physical tub label for exact carbohydrate, protein, and serving instructions.',
+    images: [
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0291/3743/6771/files/Mass-forge-chocolate_jpg.jpg?v=1791797610',
+        'Bigmuscles Mass Forge Rich Chocolate 2.7 kg Tub',
+        'front',
+        true,
+        'official_brand'
+      ),
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0291/3743/6771/files/Artboard9.jpg?v=1791797585',
+        'Bigmuscles Mass Forge Label Overview',
+        'side',
+        false,
+        'official_brand'
+      ),
+    ],
+    variants: [
+      {
+        sku: 'BMN-MF-RC-2700',
+        flavour: 'Rich Chocolate',
+        sizeLabel: '2.7 kg',
+        weightGrams: 2700,
+        priceInr: 3999,
+        mrpInr: 3999,
+        stock: 14,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0291/3743/6771/files/Mass-forge-chocolate_jpg.jpg?v=1791797610',
+            'Bigmuscles Mass Forge Rich Chocolate 2.7 kg',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+      {
+        sku: 'BMN-MF-MK-2700',
+        flavour: 'Malai Kulfi',
+        sizeLabel: '2.7 kg',
+        weightGrams: 2700,
+        priceInr: 3999,
+        mrpInr: 3999,
+        stock: 11,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0291/3743/6771/files/Mass-forge-chocolate_jpg.jpg?v=1791797610',
+            'Bigmuscles Mass Forge Malai Kulfi 2.7 kg',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    name: 'Bigmuscles Plant Protein Isolate',
+    slug: 'bigmuscles-plant-protein-isolate',
+    brandSlug: 'bigmuscles-nutrition',
+    categorySlug: 'plant-protein',
+    formFactor: 'pouch',
+    isFeatured: false,
+    isBestSeller: false,
+    shortDescription:
+      'Dairy-free pea and brown rice vegan protein blend in Belgian Chocolate and Unflavored.',
+    description:
+      'Bigmuscles Nutrition Plant Protein Isolate 1 kg provides vegan protein from pea and brown rice sources. Refer to the physical pack label for exact nutritional values.',
+    images: [
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0291/3743/6771/files/Belgian_Choclate_1st_Image.png?v=1785497407',
+        'Bigmuscles Plant Protein Isolate Belgian Chocolate 1 kg',
+        'front',
+        true,
+        'official_brand'
+      ),
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0291/3743/6771/files/Plant-Protein-pdp-11.jpg?v=1785496451',
+        'Bigmuscles Plant Protein Isolate Label Details',
+        'side',
+        false,
+        'official_brand'
+      ),
+    ],
+    variants: [
+      {
+        sku: 'BMN-PLT-BC-1000',
+        flavour: 'Belgian Chocolate',
+        sizeLabel: '1 kg',
+        weightGrams: 1000,
+        priceInr: 1299,
+        mrpInr: 1999,
+        stock: 20,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0291/3743/6771/files/Belgian_Choclate_1st_Image.png?v=1785497407',
+            'Bigmuscles Plant Protein Belgian Chocolate 1 kg',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+      {
+        sku: 'BMN-PLT-UNF-1000',
+        flavour: 'Unflavored',
+        sizeLabel: '1 kg',
+        weightGrams: 1000,
+        priceInr: 999,
+        mrpInr: 1549,
+        stock: 15,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0291/3743/6771/files/Belgian_Choclate_1st_Image.png?v=1785497407',
+            'Bigmuscles Plant Protein Unflavored 1 kg',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    name: 'Wellcore Micronised Creatine Kiwi Kick',
+    slug: 'wellcore-micronised-creatine-kiwi-kick',
+    brandSlug: 'wellcore',
+    categorySlug: 'creatine-monohydrate',
+    formFactor: 'tub',
+    isFeatured: false,
+    isBestSeller: true,
+    shortDescription:
+      'Pure micronised creatine monohydrate 33-serving tub in refreshing Kiwi Kick flavour.',
+    description:
+      'Wellcore Pure Micronised Creatine Monohydrate dissolves quickly to support daily strength and power output. Refer to the physical tub label for exact scoop weight and batch code.',
+    images: [
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0233/6459/9885/files/KK_33serving___Thumbnail_Listing___Creatine___WC.png?v=1790245725',
+        'Wellcore Pure Micronised Creatine Kiwi Kick 122 g Tub',
+        'front',
+        true,
+        'official_brand'
+      ),
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0233/6459/9885/files/RightwithoutMRP_KK33servings_Creatine_Listing_Wellcore.png?v=1747831360',
+        'Wellcore Pure Micronised Creatine Kiwi Kick Side View',
+        'side',
+        false,
+        'official_brand'
+      ),
+    ],
+    variants: [
+      {
+        sku: 'WEL-CR-KK-122',
+        flavour: 'Kiwi Kick',
+        sizeLabel: '122 g (33 Servings)',
+        weightGrams: 122,
+        priceInr: 610,
+        mrpInr: 699,
+        stock: 30,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0233/6459/9885/files/KK_33serving___Thumbnail_Listing___Creatine___WC.png?v=1790245725',
+            'Wellcore Micronised Creatine Kiwi Kick 122 g',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    name: 'Wellcore Micronised Creatine Tropical Tango',
+    slug: 'wellcore-micronised-creatine-tropical-tango',
+    brandSlug: 'wellcore',
+    categorySlug: 'creatine-monohydrate',
+    formFactor: 'tub',
+    isFeatured: false,
+    isBestSeller: false,
+    shortDescription:
+      'Lab-tested micronised creatine monohydrate in Tropical Tango across 33- and 83-serving tubs.',
+    description:
+      'Wellcore Pure Micronised Creatine Monohydrate Tropical Tango delivers clean daily creatine mixing. Refer to the physical tub label for exact supplement facts and batch verification.',
+    images: [
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0233/6459/9885/files/TT_33serving___Thumbnail_Listing___Creatine___WC_png.png?v=1790245949',
+        'Wellcore Pure Micronised Creatine Tropical Tango 122 g Tub',
+        'front',
+        true,
+        'official_brand'
+      ),
+      realImg(
+        'https://cdn.shopify.com/s/files/1/0233/6459/9885/files/TT_83serving___Thumbnail_Listing___Creatine___WC_png.png?v=1790245949',
+        'Wellcore Pure Micronised Creatine Tropical Tango 307 g Tub',
+        'side',
+        false,
+        'official_brand'
+      ),
+    ],
+    variants: [
+      {
+        sku: 'WEL-CR-TT-122',
+        flavour: 'Tropical Tango',
+        sizeLabel: '122 g (33 Servings)',
+        weightGrams: 122,
+        priceInr: 610,
+        mrpInr: 699,
+        stock: 26,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0233/6459/9885/files/TT_33serving___Thumbnail_Listing___Creatine___WC_png.png?v=1790245949',
+            'Wellcore Creatine Tropical Tango 122 g',
+            'variant',
+            true,
+            'official_brand'
+          ),
+        ],
+      },
+      {
+        sku: 'WEL-CR-TT-307',
+        flavour: 'Tropical Tango',
+        sizeLabel: '307 g (83 Servings)',
+        weightGrams: 307,
+        priceInr: 1188,
+        mrpInr: 1399,
+        stock: 16,
+        images: [
+          realImg(
+            'https://cdn.shopify.com/s/files/1/0233/6459/9885/files/TT_83serving___Thumbnail_Listing___Creatine___WC_png.png?v=1790245949',
+            'Wellcore Creatine Tropical Tango 307 g',
             'variant',
             true,
             'official_brand'

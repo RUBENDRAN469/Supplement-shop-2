@@ -79,7 +79,7 @@ export default function HomePage() {
   useEffect(() => {
     let active = true;
 
-    fetchProducts({ limit: 48 })
+    fetchProducts({ limit: 100 })
       .then((prodRes) => {
         if (active) setAllProducts(prodRes.items);
       })
