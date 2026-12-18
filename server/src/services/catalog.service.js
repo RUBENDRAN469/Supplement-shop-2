@@ -3,11 +3,39 @@ import { Brand } from '../models/Brand.model.js';
 import { Category } from '../models/Category.model.js';
 import { Product } from '../models/Product.model.js';
 import { BRANDS_DATA, CATEGORIES_DATA, PRODUCTS_DATA } from '../seeds/catalog.data.js';
+import { seedCatalogRecords } from '../seeds/seedProducts.js';
 import { ApiError } from '../utils/ApiError.js';
 import { env } from '../config/env.js';
+import { logger } from '../config/logger.js';
 import { devStore } from './devMemoryStore.js';
 
 const isDbReady = () => mongoose.connection.readyState === 1;
+
+let catalogSyncChecked = false;
+let catalogSyncPromise = null;
+
+const ensureCatalogSeeded = async () => {
+  if (!isDbReady() || catalogSyncChecked) return;
+  if (catalogSyncPromise) {
+    return catalogSyncPromise;
+  }
+
+  catalogSyncPromise = (async () => {
+    const currentCount = await Product.countDocuments();
+    if (currentCount < PRODUCTS_DATA.length) {
+      await seedCatalogRecords({ insertMissingOnly: true });
+      logger.info('Synchronized missing catalog records into MongoDB.', {
+        previousCount: currentCount,
+        targetCount: PRODUCTS_DATA.length,
+      });
+    }
+    catalogSyncChecked = true;
+  })().finally(() => {
+    catalogSyncPromise = null;
+  });
+
+  return catalogSyncPromise;
+};
 
 const buildInMemoryCatalog = () => {
   const brandBySlug = new Map(BRANDS_DATA.map((b) => [b.slug, { _id: b.slug, ...b }]));
@@ -235,6 +263,8 @@ export const listCategories = async () => {
       .sort((a, b) => a.displayOrder - b.displayOrder);
   }
 
+  await ensureCatalogSeeded();
+
   const [categories, counts] = await Promise.all([
     Category.find({ isActive: true }).sort({ displayOrder: 1, name: 1 }).lean(),
     Product.aggregate([
@@ -283,6 +313,8 @@ export const listBrands = async () => {
       }))
       .filter((brand) => brand.productCount > 0);
   }
+
+  await ensureCatalogSeeded();
 
   const [brands, counts] = await Promise.all([
     Brand.find({ isActive: true }).sort({ isHouseBrand: -1, name: 1 }).lean(),
@@ -376,6 +408,8 @@ export const listProducts = async (query) => {
       limit,
     });
   }
+
+  await ensureCatalogSeeded();
 
   const filter = { isActive: true };
 
@@ -481,6 +515,8 @@ export const getProductBySlug = async (identifier) => {
     }
     return found;
   }
+
+  await ensureCatalogSeeded();
 
   const lookupFilter = mongoose.isValidObjectId(normalized)
     ? { _id: normalized, isActive: true }

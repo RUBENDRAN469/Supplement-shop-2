@@ -5,6 +5,7 @@ import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import { env, getAllowedClientOrigins, getPrimaryClientUrl } from './config/env.js';
 import { connectDatabase } from './config/db.js';
+import { logger } from './config/logger.js';
 import { requestLogger } from './middleware/requestLogger.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
 import { notFoundHandler } from './middleware/notFound.js';
@@ -23,10 +24,10 @@ export const createApp = () => {
       if (env.MONGODB_URI) {
         await connectDatabase();
       }
-      next();
     } catch (err) {
-      next(err);
+      logger.error('Database readiness middleware error.', { error: err.message });
     }
+    next();
   });
 
   app.use(

@@ -87,5 +87,12 @@ export async function apiRequest(endpoint, options = {}, { _retried = false } = 
     );
   }
 
+  if (!payload || typeof payload !== 'object') {
+    throw new ApiClientError(
+      'API returned an invalid non-JSON response. Verify the backend API service is reachable.',
+      response.status || 502
+    );
+  }
+
   return payload;
 }
