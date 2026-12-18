@@ -1,0 +1,105 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-bg-primary: #FFFFFF;
+  --color-bg-secondary: #F5F5F5;
+  --color-accent-primary: #EAB308;
+  --color-accent-soft: #FDE68A;
+  --color-accent-light: #FFF6C7;
+  --color-text-primary: #171717;
+  --color-text-secondary: #555555;
+  --color-border: #E5E5E5;
+  --color-footer-bg: #171717;
+  --font-heading: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-primary);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes aurea-marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes aurea-marquee-scroll-reverse {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.aurea-marquee-track {
+  animation: aurea-marquee-scroll 64s linear infinite;
+  will-change: transform;
+}
+
+.aurea-brand-track-ltr {
+  animation: aurea-marquee-scroll 54s linear infinite;
+  will-change: transform;
+}
+
+.aurea-brand-track-rtl {
+  animation: aurea-marquee-scroll-reverse 58s linear infinite;
+  will-change: transform;
+}
+
+.aurea-marquee:hover .aurea-marquee-track,
+.aurea-marquee:focus-within .aurea-marquee-track,
+.aurea-brand-marquee-row:hover .aurea-brand-track-ltr,
+.aurea-brand-marquee-row:focus-within .aurea-brand-track-ltr,
+.aurea-brand-marquee-row:hover .aurea-brand-track-rtl,
+.aurea-brand-marquee-row:focus-within .aurea-brand-track-rtl {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurea-marquee,
+  .aurea-brand-marquee-row {
+    overflow-x: auto;
+  }
+
+  .aurea-marquee-track,
+  .aurea-brand-track-ltr,
+  .aurea-brand-track-rtl {
+    animation: none;
+    transform: none;
+  }
+
+  .aurea-marquee-dup {
+    display: none;
+  }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
