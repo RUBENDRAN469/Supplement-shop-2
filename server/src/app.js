@@ -3,7 +3,8 @@ import cors from 'cors';
 import helmet from 'helmet';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
-import { env } from './config/env.js';
+import { env, getAllowedClientOrigins, getPrimaryClientUrl } from './config/env.js';
+import { connectDatabase } from './config/db.js';
 import { requestLogger } from './middleware/requestLogger.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
 import { notFoundHandler } from './middleware/notFound.js';
@@ -14,11 +15,19 @@ import apiRoutes from './routes/index.js';
 
 export const createApp = () => {
   const app = express();
-  const allowedOrigins = env.CLIENT_URL.split(',')
-    .map((o) => o.trim())
-    .filter(Boolean);
 
   app.set('trust proxy', 1);
+
+  app.use(async (_req, _res, next) => {
+    try {
+      if (env.MONGODB_URI) {
+        await connectDatabase();
+      }
+      next();
+    } catch (err) {
+      next(err);
+    }
+  });
 
   app.use(
     helmet({
@@ -33,16 +42,23 @@ export const createApp = () => {
   );
 
   app.use(
-    cors({
-      origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes(origin)) {
-          return callback(null, true);
-        }
-        return callback(new ApiError(403, 'Origin not allowed by CORS'));
-      },
-      credentials: true,
-      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
+    cors((req, callback) => {
+      const origin = req.header('Origin');
+      const host = req.header('x-forwarded-host') || req.header('host') || '';
+      const proto = req.header('x-forwarded-proto') || req.protocol || 'https';
+      const selfOrigin = host ? `${proto}://${host}` : '';
+      const allowedOrigins = getAllowedClientOrigins();
+
+      if (!origin || origin === selfOrigin || allowedOrigins.includes(origin)) {
+        return callback(null, {
+          origin: true,
+          credentials: true,
+          methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+          allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
+        });
+      }
+
+      return callback(new ApiError(403, 'Origin not allowed by CORS'));
     })
   );
 
@@ -84,7 +100,7 @@ export const createApp = () => {
 
   app.get('/sitemap.xml', async (_req, res, next) => {
     try {
-      const primaryOrigin = allowedOrigins[0] || '';
+      const primaryOrigin = getPrimaryClientUrl();
       const [categories, brands, productsRes] = await Promise.all([
         listCategories(),
         listBrands(),

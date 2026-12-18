@@ -1,4 +1,4 @@
-import { env } from '../config/env.js';
+import { env, getPrimaryClientUrl } from '../config/env.js';
 import { logger } from '../config/logger.js';
 import { getMailTransporter, isMailerConfigured } from '../config/mailer.js';
 
@@ -29,7 +29,7 @@ const sendEmailSafely = async ({ to, subject, text, html }) => {
 };
 
 export const sendVerificationEmail = async ({ email, name, token }) => {
-  const verifyUrl = `${env.CLIENT_URL}/verify-email?token=${encodeURIComponent(token)}`;
+  const verifyUrl = `${getPrimaryClientUrl()}/verify-email?token=${encodeURIComponent(token)}`;
   return sendEmailSafely({
     to: email,
     subject: 'Verify your email — Aurea Nutrition',
@@ -39,7 +39,7 @@ export const sendVerificationEmail = async ({ email, name, token }) => {
 };
 
 export const sendPasswordResetEmail = async ({ email, name, token }) => {
-  const resetUrl = `${env.CLIENT_URL}/reset-password?token=${encodeURIComponent(token)}`;
+  const resetUrl = `${getPrimaryClientUrl()}/reset-password?token=${encodeURIComponent(token)}`;
   return sendEmailSafely({
     to: email,
     subject: 'Password reset request — Aurea Nutrition',
@@ -49,7 +49,7 @@ export const sendPasswordResetEmail = async ({ email, name, token }) => {
 };
 
 export const sendOrderConfirmationEmail = async ({ email, name, order }) => {
-  const orderUrl = `${env.CLIENT_URL}/account/orders/${encodeURIComponent(order.orderNumber)}`;
+  const orderUrl = `${getPrimaryClientUrl()}/account/orders/${encodeURIComponent(order.orderNumber)}`;
   const itemLines = (order.items || [])
     .map(
       (i) => `- ${i.productName} (${i.flavour}, ${i.sizeLabel}) x ${i.quantity}: INR ${i.lineSubtotalInr}`

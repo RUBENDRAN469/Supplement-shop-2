@@ -9,6 +9,9 @@ const READY_STATE_LABELS = {
   3: 'disconnecting',
 };
 
+let connectionPromise = null;
+let listenersAttached = false;
+
 export const getDatabaseStatus = () => {
   return READY_STATE_LABELS[mongoose.connection.readyState] || 'unknown';
 };
@@ -19,33 +22,48 @@ export const connectDatabase = async () => {
     return false;
   }
 
-  mongoose.connection.on('connected', () => {
-    logger.info('MongoDB connected successfully.');
-  });
-
-  mongoose.connection.on('error', (err) => {
-    logger.error('MongoDB connection error.', { error: err.message });
-  });
-
-  mongoose.connection.on('disconnected', () => {
-    logger.warn('MongoDB disconnected.');
-  });
-
-  try {
-    await mongoose.connect(env.MONGODB_URI, {
-      serverSelectionTimeoutMS: 5000,
-    });
+  if (mongoose.connection.readyState === 1) {
     return true;
-  } catch (err) {
-    if (env.NODE_ENV === 'production') {
-      logger.error('Failed to connect to MongoDB in production. Exiting.', { error: err.message });
-      throw err;
-    }
-    logger.warn('MongoDB connection unavailable; server starting without active DB connection.', {
-      error: err.message,
-    });
-    return false;
   }
+
+  if (connectionPromise) {
+    return connectionPromise;
+  }
+
+  if (!listenersAttached) {
+    listenersAttached = true;
+
+    mongoose.connection.on('connected', () => {
+      logger.info('MongoDB connected successfully.');
+    });
+
+    mongoose.connection.on('error', (err) => {
+      logger.error('MongoDB connection error.', { error: err.message });
+    });
+
+    mongoose.connection.on('disconnected', () => {
+      logger.warn('MongoDB disconnected.');
+    });
+  }
+
+  connectionPromise = mongoose
+    .connect(env.MONGODB_URI, {
+      serverSelectionTimeoutMS: 5000,
+    })
+    .then(() => true)
+    .catch((err) => {
+      connectionPromise = null;
+      if (env.NODE_ENV === 'production') {
+        logger.error('Failed to connect to MongoDB in production.', { error: err.message });
+        throw err;
+      }
+      logger.warn('MongoDB connection unavailable; server starting without active DB connection.', {
+        error: err.message,
+      });
+      return false;
+    });
+
+  return connectionPromise;
 };
 
 export const disconnectDatabase = async () => {

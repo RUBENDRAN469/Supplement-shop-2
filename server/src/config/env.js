@@ -74,3 +74,48 @@ if (!parsed.success) {
 }
 
 export const env = Object.freeze(parsed.data);
+
+const normalizeOrigin = (rawUrl) => {
+  if (!rawUrl || typeof rawUrl !== 'string') return '';
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+  const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    return new URL(withProtocol).origin;
+  } catch {
+    return '';
+  }
+};
+
+export const getAllowedClientOrigins = () => {
+  const configured = env.CLIENT_URL.split(',')
+    .map((item) => normalizeOrigin(item))
+    .filter(Boolean);
+
+  const runtimeCandidates = [
+    process.env.CLIENT_SERVICE_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+    process.env.VERCEL_BRANCH_URL,
+    process.env.VERCEL_URL,
+  ]
+    .map((item) => normalizeOrigin(item))
+    .filter(Boolean);
+
+  return [...new Set([...configured, ...runtimeCandidates])];
+};
+
+export const getPrimaryClientUrl = () => {
+  const explicitConfigured = process.env.CLIENT_URL
+    ? normalizeOrigin(process.env.CLIENT_URL.split(',')[0])
+    : '';
+  if (explicitConfigured) {
+    return explicitConfigured;
+  }
+
+  return (
+    normalizeOrigin(process.env.CLIENT_SERVICE_URL) ||
+    normalizeOrigin(process.env.VERCEL_PROJECT_PRODUCTION_URL) ||
+    normalizeOrigin(process.env.VERCEL_URL) ||
+    normalizeOrigin(env.CLIENT_URL.split(',')[0])
+  );
+};

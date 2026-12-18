@@ -33,7 +33,12 @@ const shutdown = async (signal) => {
 process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 
-startServer().catch((err) => {
-  logger.error('Failed to start server.', { error: err.message });
-  process.exit(1);
-});
+// When running on Vercel Serverless Functions, Vercel invokes the exported Express app directly.
+if (!process.env.VERCEL) {
+  startServer().catch((err) => {
+    logger.error('Failed to start server.', { error: err.message });
+    process.exit(1);
+  });
+}
+
+export default app;
