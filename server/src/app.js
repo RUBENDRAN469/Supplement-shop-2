@@ -13,6 +13,7 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { ApiError } from './utils/ApiError.js';
 import { listBrands, listCategories, listProducts } from './services/catalog.service.js';
 import apiRoutes from './routes/index.js';
+import adminRoutes from './admin/routes/admin.routes.js';
 
 export const createApp = () => {
   const app = express();
@@ -64,16 +65,17 @@ export const createApp = () => {
   );
 
   app.use(compression());
-  app.use(
-    express.json({
-      limit: '100kb',
-      verify: (req, _res, buf) => {
-        if (buf?.length) {
-          req.rawBody = buf.toString('utf8');
+  app.use((req, res, next) => {
+    const isMediaUpload = req.path.endsWith('/admin/media/upload');
+    return express.json({
+      limit: isMediaUpload ? '7mb' : '100kb',
+      verify: (r, _res, buf) => {
+        if (buf?.length && !isMediaUpload) {
+          r.rawBody = buf.toString('utf8');
         }
       },
-    })
-  );
+    })(req, res, next);
+  });
   app.use(express.urlencoded({ extended: true, limit: '100kb' }));
   app.use(cookieParser());
   app.use(requestLogger);
@@ -140,6 +142,9 @@ export const createApp = () => {
   });
 
   app.use(env.API_PREFIX, apiLimiter, apiRoutes);
+  if (env.API_PREFIX !== '/api') {
+    app.use('/api/admin', apiLimiter, adminRoutes);
+  }
 
   app.use(notFoundHandler);
   app.use(errorHandler);

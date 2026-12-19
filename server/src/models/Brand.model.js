@@ -32,6 +32,16 @@ const brandSchema = new mongoose.Schema(
       trim: true,
       maxlength: 800,
     },
+    logoUrl: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    logoAlt: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     isHouseBrand: {
       type: Boolean,
       default: false,

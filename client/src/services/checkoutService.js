@@ -5,6 +5,14 @@ export async function fetchCheckoutSummary() {
   return res.data;
 }
 
+export async function validateCheckoutCoupon(payload) {
+  const res = await apiRequest('/checkout/validate-coupon', {
+    method: 'POST',
+    body: payload,
+  });
+  return res.data;
+}
+
 export async function createCheckoutOrder(payload) {
   const res = await apiRequest('/checkout/orders', {
     method: 'POST',

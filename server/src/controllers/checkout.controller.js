@@ -13,6 +13,7 @@ import {
   requestCustomerOrderReturn,
   verifyRazorpayPayment,
 } from '../services/order.service.js';
+import { validateCouponForSubtotal } from '../admin/services/adminOperations.service.js';
 
 export const getCheckout = asyncHandler(async (req, res) => {
   const summary = await getCheckoutSummary(req.user.id);
@@ -31,6 +32,11 @@ export const postVerifyRazorpay = asyncHandler(async (req, res) => {
   res
     .status(200)
     .json(new ApiResponse(200, 'Payment signature verified and order confirmed', result));
+});
+
+export const postValidateCoupon = asyncHandler(async (req, res) => {
+  const couponResult = await validateCouponForSubtotal(req.body);
+  res.status(200).json(new ApiResponse(200, 'Coupon applied successfully', couponResult));
 });
 
 export const postRazorpayFailure = asyncHandler(async (req, res) => {

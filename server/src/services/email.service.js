@@ -63,3 +63,26 @@ export const sendOrderConfirmationEmail = async ({ email, name, order }) => {
     html: `<p>Hello ${name},</p><p>Your order <strong>#${order.orderNumber}</strong> is confirmed.</p><p>Total Paid: <strong>INR ${order.pricing.totalAmountInr}</strong></p><p><a href="${orderUrl}">View Order Details</a></p>`,
   });
 };
+
+export const sendCustomerSupportEmail = async ({
+  to,
+  customerName,
+  ticketId,
+  subject,
+  message,
+  relatedOrderNumber = '',
+}) => {
+  const safeSubject = subject || `Support Update (${ticketId}) — Aurea Nutrition`;
+  const orderLine = relatedOrderNumber ? `Related Order: ${relatedOrderNumber}\n` : '';
+  return sendEmailSafely({
+    to,
+    subject: safeSubject,
+    text: `Hi ${customerName || 'Customer'},\n\nTicket: ${ticketId}\n${orderLine}\n${message}\n\nRegards,\nAurea Nutrition Support`,
+    html: `<div style="font-family:Inter,Arial,sans-serif;color:#171717;line-height:1.5">
+      <p>Hi <strong>${customerName || 'Customer'}</strong>,</p>
+      <p style="font-size:13px;color:#555555">Ticket ID: <strong>${ticketId}</strong>${relatedOrderNumber ? ` &middot; Order: <strong>${relatedOrderNumber}</strong>` : ''}</p>
+      <div style="background:#F5F5F5;border-left:4px solid #EAB308;padding:12px 16px;border-radius:6px;margin:16px 0;white-space:pre-line">${message}</div>
+      <p style="font-size:13px;color:#555555">Regards,<br/>Aurea Nutrition Support</p>
+    </div>`,
+  });
+};

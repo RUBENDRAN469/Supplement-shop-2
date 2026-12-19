@@ -50,6 +50,11 @@ const productVariantSchema = new mongoose.Schema(
       trim: true,
       uppercase: true,
     },
+    variantName: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     flavour: {
       type: String,
       required: true,
@@ -74,10 +79,36 @@ const productVariantSchema = new mongoose.Schema(
       required: true,
       min: 0,
     },
+    costPriceInr: {
+      type: Number,
+      min: 0,
+    },
     stock: {
       type: Number,
       required: true,
       min: 0,
+      default: 0,
+    },
+    lowStockThreshold: {
+      type: Number,
+      min: 0,
+      default: 5,
+    },
+    batchNumber: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    mfgDate: {
+      type: Date,
+    },
+    expiryDate: {
+      type: Date,
+    },
+    clearanceDiscountPercent: {
+      type: Number,
+      min: 0,
+      max: 90,
       default: 0,
     },
     images: {
@@ -146,6 +177,19 @@ const productSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    verificationNotes: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    verifiedAt: {
+      type: Date,
+    },
+    verifiedBy: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     inventorySource: {
       type: String,
       enum: ['catalog_reference', 'live_supplier'],
@@ -182,6 +226,11 @@ const productSchema = new mongoose.Schema(
         title: { type: String, trim: true },
         comment: { type: String, required: true, trim: true },
         verifiedPurchase: { type: Boolean, default: true },
+        status: {
+          type: String,
+          enum: ['pending', 'approved', 'rejected'],
+          default: 'approved',
+        },
         createdAt: { type: Date, default: Date.now },
       },
     ],
@@ -195,6 +244,58 @@ const productSchema = new mongoose.Schema(
       default: false,
       index: true,
     },
+    isNewArrival: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    fssaiLicense: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    allergens: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    usageDirections: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    storageInstructions: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    warnings: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    supplierInfo: {
+      name: { type: String, trim: true, default: '' },
+      distributorName: { type: String, trim: true, default: '' },
+      contact: { type: String, trim: true, default: '' },
+      invoiceRef: { type: String, trim: true, default: '' },
+    },
+    isBundle: {
+      type: Boolean,
+      default: false,
+    },
+    bundleOriginalPriceInr: {
+      type: Number,
+      min: 0,
+      default: 0,
+    },
+    bundleItems: [
+      {
+        sku: { type: String, trim: true },
+        productName: { type: String, trim: true },
+        quantity: { type: Number, min: 1, default: 1 },
+      },
+    ],
     images: {
       type: [productImageSchema],
       validate: {

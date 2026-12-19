@@ -162,6 +162,10 @@ export const loginCustomer = async (
     throw new ApiError(401, 'Invalid email or password.');
   }
 
+  if (userRecord.isBlocked) {
+    throw new ApiError(403, 'Your account has been suspended. Please contact support.');
+  }
+
   const matches = await bcrypt.compare(password, userRecord.passwordHash);
   if (!matches) {
     throw new ApiError(401, 'Invalid email or password.');

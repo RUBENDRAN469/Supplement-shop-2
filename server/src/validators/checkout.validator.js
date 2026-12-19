@@ -31,6 +31,7 @@ export const createCheckoutOrderSchema = z
     address: inlineAddressSchema.optional(),
     saveAddress: z.boolean().optional().default(false),
     paymentMethod: z.enum(['razorpay']).default('razorpay'),
+    couponCode: z.string().trim().max(40).optional(),
     idempotencyKey: z.string().trim().min(8).max(120),
     items: z.array(checkoutItemRefSchema).max(50).optional(),
   })

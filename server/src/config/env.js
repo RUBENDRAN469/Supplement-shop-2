@@ -64,6 +64,10 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional().default(''),
   SMTP_PASS: z.string().optional().default(''),
   EMAIL_FROM: z.string().default('Aurea Nutrition <noreply@example.com>'),
+
+  ADMIN_EMAIL: z.string().optional().default(''),
+  ADMIN_PASSWORD: z.string().optional().default(''),
+  ADMIN_NAME: z.string().optional().default('Store Administrator'),
 });
 
 const parsed = envSchema.safeParse(process.env);

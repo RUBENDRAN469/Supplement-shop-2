@@ -6,10 +6,13 @@ import {
   getCategory,
   getProduct,
   getProducts,
+  getPublicStoreConfig,
   getRelated,
   getSuggestions,
+  postProductStockAlert,
   postValidateSelection,
 } from '../controllers/catalog.controller.js';
+import { publicStockAlertSchema } from '../admin/validators/admin.validator.js';
 import { validateRequest } from '../middleware/validateRequest.js';
 import {
   productIdentifierParamSchema,
@@ -49,5 +52,11 @@ router.post(
   validateRequest({ params: productIdentifierParamSchema, body: validateSelectionBodySchema }),
   postValidateSelection
 );
+router.post(
+  '/products/:slug/stock-alerts',
+  validateRequest({ params: productIdentifierParamSchema, body: publicStockAlertSchema }),
+  postProductStockAlert
+);
+router.get('/store-config', getPublicStoreConfig);
 
 export default router;

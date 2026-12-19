@@ -22,6 +22,16 @@ import {
 } from './cart.service.js';
 import { devStore, newDevId } from './devMemoryStore.js';
 import { isMailerConfigured, sendOrderConfirmationEmail } from './email.service.js';
+import { adminMemoryStore } from '../admin/services/adminMemoryStore.js';
+import {
+  allocateFefoBatchesForItem,
+  restoreFefoBatchesForItem,
+} from '../admin/services/adminBatch.service.js';
+import { recordStockMovement } from '../admin/services/adminCatalog.service.js';
+import {
+  getStoreSettingsData,
+  validateCouponForSubtotal,
+} from '../admin/services/adminOperations.service.js';
 
 const isDbReady = () => mongoose.connection.readyState === 1;
 
@@ -46,29 +56,95 @@ const generateOrderNumber = () => {
   return `AN-${datePart}-${randPart}`;
 };
 
-const decrementCatalogStock = async (items = [], session = null) => {
+const decrementCatalogStock = async (items = [], session = null, orderNumber = '') => {
+  const nowMs = Date.now();
+  const nonBatchItems = [];
+
+  for (const item of items) {
+    const fefoRes = await allocateFefoBatchesForItem({
+      productSlug: item.productSlug,
+      sku: item.sku,
+      quantity: item.quantity,
+      orderNumber,
+      session,
+    });
+    if (fefoRes.usedFefo) {
+      item.batchAllocations = fefoRes.allocations;
+    } else {
+      nonBatchItems.push(item);
+    }
+  }
+
+  if (nonBatchItems.length === 0) {
+    return;
+  }
+
   if (!isDbReady()) {
-    for (const item of items) {
-      const key = `${item.productSlug}::${String(item.sku).toUpperCase()}`;
+    // Synchronous pre-check prevents concurrent event-loop overselling
+    const deltas = [];
+    for (const item of nonBatchItems) {
+      const skuUpper = String(item.sku).toUpperCase();
+      const qty = Number(item.quantity || 0);
+      const prod = adminMemoryStore.products.get(String(item.productSlug).toLowerCase());
+      const variant = prod?.variants?.find((v) => String(v.sku).toUpperCase() === skuUpper);
+      if (variant?.expiryDate && new Date(variant.expiryDate).getTime() <= nowMs) {
+        throw new ApiError(
+          409,
+          `${item.productName} (${item.flavour}) batch has expired and cannot be allocated.`
+        );
+      }
+      const baseStock = Number(variant?.stock ?? 0);
+      const key = `${item.productSlug}::${skuUpper}`;
       const priorSold = devStore.stockSold.get(key) || 0;
-      devStore.stockSold.set(key, priorSold + Number(item.quantity));
+      const available = Math.max(0, baseStock - priorSold);
+      if (available < qty) {
+        throw new ApiError(
+          409,
+          `Insufficient remaining stock for ${item.productName} (${item.flavour}) while finalizing payment.`
+        );
+      }
+      deltas.push({ item, key, skuUpper, qty, priorSold, available });
+    }
+
+    for (const d of deltas) {
+      devStore.stockSold.set(d.key, d.priorSold + d.qty);
+    }
+
+    for (const d of deltas) {
+      await recordStockMovement({
+        productSlug: d.item.productSlug,
+        productName: d.item.productName,
+        brandName: d.item.brandName || '',
+        sku: d.skuUpper,
+        adjustmentType: 'order_deduction',
+        previousQuantity: d.available,
+        changedQuantity: -d.qty,
+        newQuantity: d.available - d.qty,
+        reason: `Order confirmed (${orderNumber || 'checkout'})`,
+        notes: 'Automated checkout stock deduction',
+        referenceId: orderNumber,
+        actor: { name: 'Checkout / Payment Gateway', role: 'gateway' },
+      });
     }
     return;
   }
 
-  for (const item of items) {
+  for (const item of nonBatchItems) {
+    const skuUpper = String(item.sku).toUpperCase();
+    const qty = Number(item.quantity || 0);
     const updated = await Product.findOneAndUpdate(
       {
         _id: item.product,
         variants: {
           $elemMatch: {
-            sku: String(item.sku).toUpperCase(),
-            stock: { $gte: Number(item.quantity) },
+            sku: skuUpper,
+            stock: { $gte: qty },
+            $or: [{ expiryDate: null }, { expiryDate: { $gt: new Date(nowMs) } }],
           },
         },
       },
       {
-        $inc: { 'variants.$.stock': -Number(item.quantity) },
+        $inc: { 'variants.$.stock': -qty },
       },
       { new: true, session }
     );
@@ -76,9 +152,28 @@ const decrementCatalogStock = async (items = [], session = null) => {
     if (!updated) {
       throw new ApiError(
         409,
-        `Insufficient remaining stock for ${item.productName} (${item.flavour}) while finalizing payment.`
+        `Insufficient non-expired stock for ${item.productName} (${item.flavour}) while finalizing payment.`
       );
     }
+
+    const updatedVar = (updated.variants || []).find(
+      (v) => String(v.sku).toUpperCase() === skuUpper
+    );
+    const newQty = Number(updatedVar?.stock ?? 0);
+    await recordStockMovement({
+      productSlug: item.productSlug,
+      productName: item.productName,
+      brandName: item.brandName || '',
+      sku: skuUpper,
+      adjustmentType: 'order_deduction',
+      previousQuantity: newQty + qty,
+      changedQuantity: -qty,
+      newQuantity: newQty,
+      reason: `Order confirmed (${orderNumber || 'checkout'})`,
+      notes: 'Automated checkout stock deduction',
+      referenceId: orderNumber,
+      actor: { name: 'Checkout / Payment Gateway', role: 'gateway' },
+    });
   }
 };
 
@@ -142,23 +237,43 @@ export const getCheckoutSummary = async (userId) => {
   ensureDbOrDev();
   ensureRazorpayTestModeOnly();
 
-  const [cart, addresses] = await Promise.all([
+  const [cart, addresses, settings] = await Promise.all([
     getUserCart(userId),
     listCustomerAddresses(userId),
+    getStoreSettingsData(),
   ]);
 
   const gatewayConfigured = isRazorpayConfigured();
+  const subtotal = Number(cart?.summary?.subtotalInr || 0);
+  const threshold = Number(settings?.freeShippingThresholdInr || 0);
+  const baseShipping = Number(settings?.shippingChargeInr || 0);
+  const shippingConfigured = Boolean(settings?.shippingConfigured);
+  const computedShipping =
+    shippingConfigured && subtotal > 0 && (threshold === 0 || subtotal < threshold)
+      ? baseShipping
+      : 0;
 
   return {
     cart,
     addresses,
+    storePricingConfig: {
+      shippingChargeInr: baseShipping,
+      freeShippingThresholdInr: threshold,
+      shippingConfigured,
+      gstRatePercent: Number(settings?.gstRatePercent ?? 18),
+      gstIncludedInPrice: settings?.gstIncludedInPrice !== false,
+    },
     deliveryOptions: [
       {
         id: 'standard-india',
         label: 'Standard Pan-India Dispatch',
-        chargeInr: null,
-        configured: false,
-        note: 'Shipping fee rules and courier estimates are not yet configured.',
+        chargeInr: shippingConfigured ? computedShipping : null,
+        configured: shippingConfigured,
+        note: shippingConfigured
+          ? threshold > 0
+            ? `Free shipping above INR ${threshold}; INR ${baseShipping} otherwise.`
+            : `Flat shipping INR ${baseShipping}.`
+          : 'Shipping fee rules and courier estimates are not yet configured.',
       },
     ],
     paymentGateway: {
@@ -245,15 +360,49 @@ export const createCheckoutOrder = async (userId, payload) => {
       lineSubtotalInr: item.lineSubtotalInr,
     }));
 
+  const settings = await getStoreSettingsData();
+  const subtotalInr = cartResult.summary.subtotalInr;
+
+  let couponCode = '';
+  let couponDiscountInr = 0;
+  if (payload.couponCode && payload.couponCode.trim()) {
+    const couponInfo = await validateCouponForSubtotal({
+      code: payload.couponCode,
+      subtotalInr,
+    });
+    couponCode = couponInfo.code;
+    couponDiscountInr = couponInfo.discountInr;
+  }
+
+  const discountedSubtotal = Math.max(0, subtotalInr - couponDiscountInr);
+  const shippingConfigured = Boolean(settings?.shippingConfigured);
+  const freeThreshold = Number(settings?.freeShippingThresholdInr || 0);
+  const shippingChargeInr =
+    shippingConfigured &&
+    discountedSubtotal > 0 &&
+    (freeThreshold === 0 || discountedSubtotal < freeThreshold)
+      ? Number(settings?.shippingChargeInr || 0)
+      : 0;
+
+  const gstRate = Number(settings?.gstRatePercent ?? 0);
+  const gstIncludedInPrice = settings?.gstIncludedInPrice !== false;
+  const taxConfigured = gstRate > 0;
+  const taxAmountInr =
+    taxConfigured && !gstIncludedInPrice
+      ? Math.round((discountedSubtotal * gstRate) / 100)
+      : 0;
+
   const pricing = {
-    subtotalInr: cartResult.summary.subtotalInr,
+    subtotalInr,
     mrpTotalInr: cartResult.summary.mrpTotalInr,
-    discountTotalInr: cartResult.summary.totalSavingsInr,
-    shippingChargeInr: 0,
-    shippingConfigured: false,
-    taxAmountInr: 0,
-    taxConfigured: false,
-    totalAmountInr: cartResult.summary.subtotalInr,
+    discountTotalInr: cartResult.summary.totalSavingsInr + couponDiscountInr,
+    couponCode,
+    couponDiscountInr,
+    shippingChargeInr,
+    shippingConfigured,
+    taxAmountInr,
+    taxConfigured,
+    totalAmountInr: discountedSubtotal + shippingChargeInr + taxAmountInr,
     currency: 'INR',
   };
 
@@ -434,23 +583,16 @@ const finalizeConfirmedPayment = async ({
   const paidAt = new Date();
 
   if (!isDbReady()) {
-    // Revalidate live stock before finalizing
-    const latestCartCheck = await validateCartItems(
-      orderRecord.items.map((i) => ({
-        productId: String(i.product),
-        productSlug: i.productSlug,
-        sku: i.sku,
-        quantity: i.quantity,
-      }))
-    );
-    if (!latestCartCheck.summary.canCheckout) {
-      throw new ApiError(
-        409,
-        latestCartCheck.issues?.[0]?.message || 'Item stock changed during payment verification.'
-      );
+    if (orderRecord.paymentStatus === 'paid') {
+      return {
+        order: orderRecord,
+        alreadyConfirmed: true,
+        confirmationEmailSent: false,
+        emailServiceConfigured: isMailerConfigured(),
+      };
     }
 
-    await decrementCatalogStock(orderRecord.items);
+    await decrementCatalogStock(orderRecord.items, null, orderRecord.orderNumber);
 
     orderRecord.paymentStatus = 'paid';
     orderRecord.orderStatus = 'confirmed';
@@ -497,8 +639,8 @@ const finalizeConfirmedPayment = async ({
   }
 
   const persistPaidInMongo = async (sessionObj = null) => {
-    await decrementCatalogStock(orderRecord.items, sessionObj);
-    const updated = await Order.findOneAndUpdate(
+    // Atomic claim prevents duplicate stock deduction from concurrent verify + webhook requests
+    const claimed = await Order.findOneAndUpdate(
       { _id: orderRecord._id, paymentStatus: { $ne: 'paid' } },
       {
         $set: {
@@ -520,6 +662,35 @@ const finalizeConfirmedPayment = async ({
       { new: true, ...(sessionObj ? { session: sessionObj } : {}) }
     ).lean();
 
+    if (!claimed) {
+      const latest = await Order.findById(orderRecord._id).lean();
+      return { alreadyConfirmed: true, order: latest || orderRecord };
+    }
+
+    try {
+      await decrementCatalogStock(orderRecord.items, sessionObj, orderRecord.orderNumber);
+    } catch (stockErr) {
+      if (!sessionObj) {
+        await Order.updateOne(
+          { _id: orderRecord._id },
+          {
+            $set: {
+              paymentStatus: 'failed',
+              orderStatus: 'pending_payment',
+              failureReason: stockErr.message,
+            },
+          }
+        );
+      }
+      throw stockErr;
+    }
+
+    const savedOrder = await Order.findByIdAndUpdate(
+      orderRecord._id,
+      { $set: { items: orderRecord.items } },
+      { new: true, ...(sessionObj ? { session: sessionObj } : {}) }
+    ).lean();
+
     await Payment.updateOne(
       { razorpayOrderId: orderRecord.razorpayOrderId },
       {
@@ -534,21 +705,21 @@ const finalizeConfirmedPayment = async ({
       sessionObj ? { session: sessionObj } : undefined
     );
 
-    return updated;
+    return { alreadyConfirmed: false, order: savedOrder || claimed };
   };
 
   // MongoDB path with transaction fallback for standalone servers
-  let updatedOrder;
+  let persistResult;
   const session = await mongoose.startSession();
   try {
     try {
       await session.withTransaction(async () => {
-        updatedOrder = await persistPaidInMongo(session);
+        persistResult = await persistPaidInMongo(session);
       });
     } catch (txErr) {
       const msg = String(txErr?.message || '');
       if (msg.includes('replica set') || msg.includes('Transaction numbers')) {
-        updatedOrder = await persistPaidInMongo(null);
+        persistResult = await persistPaidInMongo(null);
       } else {
         throw txErr;
       }
@@ -556,6 +727,17 @@ const finalizeConfirmedPayment = async ({
   } finally {
     await session.endSession();
   }
+
+  if (persistResult?.alreadyConfirmed) {
+    return {
+      order: persistResult.order,
+      alreadyConfirmed: true,
+      confirmationEmailSent: false,
+      emailServiceConfigured: isMailerConfigured(),
+    };
+  }
+
+  const updatedOrder = persistResult?.order;
 
   await saveUserCartItems(userId, []);
 
@@ -771,21 +953,82 @@ export const processRazorpayWebhook = async ({ rawBody, signature, eventId, body
 const CANCELLABLE_STATUSES = new Set(['pending_payment', 'confirmed', 'processing']);
 const RETURN_WINDOW_DAYS = 7;
 
-const incrementCatalogStock = async (items = []) => {
+const incrementCatalogStock = async (items = [], orderNumber = '') => {
+  const unbatched = [];
+  for (const item of items) {
+    if (Array.isArray(item.batchAllocations) && item.batchAllocations.length > 0) {
+      await restoreFefoBatchesForItem({
+        productSlug: item.productSlug,
+        sku: item.sku,
+        batchAllocations: item.batchAllocations,
+        orderNumber,
+        movementType: 'order_cancellation_restore',
+        actor: { name: 'Customer Cancellation', role: 'customer' },
+        reason: `Customer order cancelled (${orderNumber})`,
+      });
+    } else {
+      unbatched.push(item);
+    }
+  }
+  if (unbatched.length === 0) return;
+
   if (!isDbReady()) {
-    for (const item of items) {
-      const key = `${item.productSlug}::${String(item.sku).toUpperCase()}`;
+    for (const item of unbatched) {
+      const skuUpper = String(item.sku).toUpperCase();
+      const qty = Number(item.quantity || 0);
+      const prod = adminMemoryStore.products.get(String(item.productSlug).toLowerCase());
+      const variant = prod?.variants?.find((v) => String(v.sku).toUpperCase() === skuUpper);
+      const baseStock = Number(variant?.stock ?? 0);
+      const key = `${item.productSlug}::${skuUpper}`;
       const priorSold = devStore.stockSold.get(key) || 0;
-      devStore.stockSold.set(key, Math.max(0, priorSold - Number(item.quantity)));
+      const prevAvail = Math.max(0, baseStock - priorSold);
+      const nextSold = Math.max(0, priorSold - qty);
+      devStore.stockSold.set(key, nextSold);
+      const newAvail = Math.max(0, baseStock - nextSold);
+      await recordStockMovement({
+        productSlug: item.productSlug,
+        productName: item.productName,
+        brandName: item.brandName || '',
+        sku: skuUpper,
+        adjustmentType: 'order_cancellation_restore',
+        previousQuantity: prevAvail,
+        changedQuantity: newAvail - prevAvail,
+        newQuantity: newAvail,
+        reason: `Customer order cancelled (${orderNumber})`,
+        notes: 'Automated stock restoration on eligible cancellation',
+        referenceId: orderNumber,
+        actor: { name: 'Customer Cancellation', role: 'customer' },
+      });
     }
     return;
   }
 
-  for (const item of items) {
-    await Product.updateOne(
-      { _id: item.product, 'variants.sku': String(item.sku).toUpperCase() },
-      { $inc: { 'variants.$.stock': Number(item.quantity) } }
+  for (const item of unbatched) {
+    const skuUpper = String(item.sku).toUpperCase();
+    const qty = Number(item.quantity || 0);
+    const updated = await Product.findOneAndUpdate(
+      { _id: item.product, 'variants.sku': skuUpper },
+      { $inc: { 'variants.$.stock': qty } },
+      { new: true }
+    ).lean();
+    const updatedVar = (updated?.variants || []).find(
+      (v) => String(v.sku).toUpperCase() === skuUpper
     );
+    const newQty = Number(updatedVar?.stock ?? qty);
+    await recordStockMovement({
+      productSlug: item.productSlug,
+      productName: item.productName,
+      brandName: item.brandName || '',
+      sku: skuUpper,
+      adjustmentType: 'order_cancellation_restore',
+      previousQuantity: Math.max(0, newQty - qty),
+      changedQuantity: qty,
+      newQuantity: newQty,
+      reason: `Customer order cancelled (${orderNumber})`,
+      notes: 'Automated stock restoration on eligible cancellation',
+      referenceId: orderNumber,
+      actor: { name: 'Customer Cancellation', role: 'customer' },
+    });
   }
 };
 
@@ -924,7 +1167,7 @@ export const cancelCustomerOrder = async (userId, orderNumber, { reason }) => {
     order.paymentStatus === 'paid' ? 'pending_gateway_review' : 'not_applicable';
 
   if (order.paymentStatus === 'paid') {
-    await incrementCatalogStock(order.items);
+    await incrementCatalogStock(order.items, order.orderNumber);
   }
 
   const note =

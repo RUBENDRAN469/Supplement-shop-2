@@ -72,6 +72,8 @@ export const sanitizeUser = (user) => {
     name: user.name,
     email: user.email,
     phone: user.phone || '',
+    role: user.role || 'customer',
+    isBlocked: Boolean(user.isBlocked),
     isEmailVerified: Boolean(user.isEmailVerified),
     createdAt: user.createdAt,
   };

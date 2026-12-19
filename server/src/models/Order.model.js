@@ -18,6 +18,14 @@ const orderItemSchema = new mongoose.Schema(
     unitMrpInr: { type: Number, required: true, min: 0 },
     quantity: { type: Number, required: true, min: 1, max: 99 },
     lineSubtotalInr: { type: Number, required: true, min: 0 },
+    batchAllocations: [
+      {
+        batchId: { type: String, trim: true, default: '' },
+        batchNumber: { type: String, trim: true, default: '' },
+        expiryDate: { type: Date },
+        quantity: { type: Number, min: 1 },
+      },
+    ],
   },
   { _id: false }
 );
@@ -60,6 +68,9 @@ const orderSchema = new mongoose.Schema(
       type: deliveryAddressSnapshotSchema,
       required: true,
     },
+    billingAddress: {
+      type: deliveryAddressSnapshotSchema,
+    },
     items: {
       type: [orderItemSchema],
       validate: {
@@ -71,6 +82,8 @@ const orderSchema = new mongoose.Schema(
       subtotalInr: { type: Number, required: true, min: 0 },
       mrpTotalInr: { type: Number, required: true, min: 0 },
       discountTotalInr: { type: Number, required: true, min: 0 },
+      couponCode: { type: String, trim: true, uppercase: true, default: '' },
+      couponDiscountInr: { type: Number, default: 0, min: 0 },
       shippingChargeInr: { type: Number, default: 0, min: 0 },
       shippingConfigured: { type: Boolean, default: false },
       taxAmountInr: { type: Number, default: 0, min: 0 },
@@ -104,11 +117,14 @@ const orderSchema = new mongoose.Schema(
         'pending_payment',
         'confirmed',
         'processing',
+        'packed',
         'shipped',
         'out_for_delivery',
         'delivered',
         'cancelled',
         'return_requested',
+        'return_approved',
+        'return_rejected',
         'returned',
       ],
       default: 'pending_payment',
@@ -132,27 +148,60 @@ const orderSchema = new mongoose.Schema(
       carrier: { type: String, trim: true, default: '' },
       trackingNumber: { type: String, trim: true, default: '' },
       trackingUrl: { type: String, trim: true, default: '' },
+      shippingNote: { type: String, trim: true, default: '' },
+      shippedAt: { type: Date },
     },
     statusHistory: [
       {
         status: { type: String, required: true, trim: true },
         timestamp: { type: Date, default: Date.now },
         note: { type: String, trim: true, default: '' },
+        reason: { type: String, trim: true, default: '' },
         actor: {
           type: String,
-          enum: ['system', 'customer', 'gateway'],
+          enum: ['system', 'customer', 'gateway', 'admin'],
           default: 'system',
+        },
+        adminActor: {
+          id: { type: String, trim: true, default: '' },
+          name: { type: String, trim: true, default: '' },
+          email: { type: String, trim: true, default: '' },
+          role: { type: String, trim: true, default: '' },
         },
       },
     ],
     cancellationInfo: {
+      requestedAt: { type: Date },
       cancelledAt: { type: Date },
+      requestStatus: {
+        type: String,
+        enum: ['none', 'requested', 'approved', 'rejected', 'not_applicable'],
+        default: 'none',
+      },
       reason: { type: String, trim: true, default: '' },
+      decisionNote: { type: String, trim: true, default: '' },
+      decidedAt: { type: Date },
+      decidedBy: { type: String, trim: true, default: '' },
       refundStatus: {
         type: String,
-        enum: ['not_applicable', 'pending_gateway_review', 'refunded'],
+        enum: ['not_applicable', 'pending_gateway_review', 'initiated', 'refunded', 'failed'],
         default: 'not_applicable',
       },
+      refundId: { type: String, trim: true, default: '' },
+      refundAmountInr: { type: Number, default: 0, min: 0 },
+      refundInitiatedAt: { type: Date },
+      refundCompletedAt: { type: Date },
+      refundHistory: [
+        {
+          refundId: { type: String, trim: true, default: '' },
+          amountInr: { type: Number, min: 0, default: 0 },
+          status: { type: String, trim: true, default: '' },
+          gatewayMode: { type: String, trim: true, default: 'test' },
+          note: { type: String, trim: true, default: '' },
+          timestamp: { type: Date, default: Date.now },
+          actor: { type: String, trim: true, default: '' },
+        },
+      ],
     },
     returnInfo: {
       requestedAt: { type: Date },
@@ -162,6 +211,9 @@ const orderSchema = new mongoose.Schema(
         enum: ['none', 'requested', 'approved', 'rejected', 'completed'],
         default: 'none',
       },
+      decisionNote: { type: String, trim: true, default: '' },
+      decidedAt: { type: Date },
+      decidedBy: { type: String, trim: true, default: '' },
     },
     deliveredAt: {
       type: Date,

@@ -2,12 +2,13 @@ import mongoose from 'mongoose';
 import { Brand } from '../models/Brand.model.js';
 import { Category } from '../models/Category.model.js';
 import { Product } from '../models/Product.model.js';
-import { BRANDS_DATA, CATEGORIES_DATA, PRODUCTS_DATA } from '../seeds/catalog.data.js';
+import { PRODUCTS_DATA } from '../seeds/catalog.data.js';
 import { seedCatalogRecords } from '../seeds/seedProducts.js';
 import { ApiError } from '../utils/ApiError.js';
 import { env } from '../config/env.js';
 import { logger } from '../config/logger.js';
 import { devStore } from './devMemoryStore.js';
+import { adminMemoryStore } from '../admin/services/adminMemoryStore.js';
 
 const isDbReady = () => mongoose.connection.readyState === 1;
 
@@ -37,38 +38,57 @@ const ensureCatalogSeeded = async () => {
   return catalogSyncPromise;
 };
 
-const buildInMemoryCatalog = () => {
-  const brandBySlug = new Map(BRANDS_DATA.map((b) => [b.slug, { _id: b.slug, ...b }]));
-  const categoryBySlug = new Map(CATEGORIES_DATA.map((c) => [c.slug, { _id: c.slug, ...c }]));
+const filterApprovedReviews = (product) => {
+  if (!product || !Array.isArray(product.reviews)) return product;
+  return {
+    ...product,
+    reviews: product.reviews.filter((r) => !r.status || r.status === 'approved'),
+  };
+};
 
-  const products = PRODUCTS_DATA.map((p, idx) => {
-    const { brandSlug, categorySlug, ...rest } = p;
-    const adjustedVariants = (rest.variants || []).map((v) => {
-      const sold = devStore.stockSold.get(`${p.slug}::${String(v.sku).toUpperCase()}`) || 0;
-      return {
-        ...v,
-        stock: Math.max(0, Number(v.stock ?? 0) - sold),
-      };
+const buildInMemoryCatalog = () => {
+  const activeBrands = Array.from(adminMemoryStore.brands.values()).filter((b) => b.isActive !== false);
+  const activeCategories = Array.from(adminMemoryStore.categories.values()).filter(
+    (c) => c.isActive !== false
+  );
+  const brandBySlug = new Map(activeBrands.map((b) => [b.slug, b]));
+  const categoryBySlug = new Map(activeCategories.map((c) => [c.slug, c]));
+
+  const products = Array.from(adminMemoryStore.products.values())
+    .filter((p) => p.isActive !== false)
+    .map((p, idx) => {
+      const { brandSlug, categorySlug, ...rest } = p;
+      const adjustedVariants = (rest.variants || []).map((v) => {
+        const sold = devStore.stockSold.get(`${p.slug}::${String(v.sku).toUpperCase()}`) || 0;
+        return {
+          ...v,
+          stock: Math.max(0, Number(v.stock ?? 0) - sold),
+        };
+      });
+
+      return filterApprovedReviews({
+        _id: p._id || p.slug,
+        ...rest,
+        variants: adjustedVariants,
+        catalogOrder: p.catalogOrder ?? idx,
+        brand: brandBySlug.get(brandSlug) || { _id: brandSlug, name: brandSlug, slug: brandSlug },
+        category: categoryBySlug.get(categorySlug) || {
+          _id: categorySlug,
+          name: categorySlug,
+          slug: categorySlug,
+        },
+        complianceNotice:
+          p.complianceNotice ||
+          'Refer to the physical product packaging for official manufacturer ingredients, allergen declarations, FSSAI details, and usage directions.',
+        isDetailsVerified: Boolean(p.isDetailsVerified),
+        inventorySource: p.inventorySource || 'catalog_reference',
+        isActive: true,
+      });
     });
 
-    return {
-      _id: p.slug,
-      ...rest,
-      variants: adjustedVariants,
-      catalogOrder: idx,
-      brand: brandBySlug.get(brandSlug),
-      category: categoryBySlug.get(categorySlug),
-      complianceNotice:
-        'Refer to the physical product packaging for official manufacturer ingredients, allergen declarations, FSSAI details, and usage directions.',
-      isDetailsVerified: false,
-      inventorySource: 'catalog_reference',
-      isActive: true,
-    };
-  });
-
   return {
-    brands: Array.from(brandBySlug.values()),
-    categories: Array.from(categoryBySlug.values()),
+    brands: activeBrands,
+    categories: activeCategories,
     products,
   };
 };
@@ -531,7 +551,7 @@ export const getProductBySlug = async (identifier) => {
     throw new ApiError(404, `Product '${normalized}' not found`);
   }
 
-  return product;
+  return filterApprovedReviews(product);
 };
 
 export const getRelatedProducts = async (identifier, limit = 4) => {
@@ -748,4 +768,41 @@ export const resolveCatalogProductsByIdentifiers = async (identifiers = []) => {
     .populate('brand', 'name slug countryOfOrigin isHouseBrand')
     .populate('category', 'name slug')
     .lean();
+};
+
+export const resolveCatalogVariantStockMap = async (skus = []) => {
+  const cleanSkus = Array.from(
+    new Set(skus.map((s) => String(s || '').trim().toUpperCase()).filter(Boolean))
+  );
+  const map = new Map();
+  if (cleanSkus.length === 0) return map;
+
+  let products = [];
+  if (!isDbReady()) {
+    if (env.NODE_ENV === 'production') {
+      throw new ApiError(503, 'Database unavailable');
+    }
+    products = buildInMemoryCatalog().products;
+  } else {
+    products = await Product.find({ isActive: true, 'variants.sku': { $in: cleanSkus } })
+      .select('slug name isActive variants.sku variants.stock variants.priceInr')
+      .lean();
+  }
+
+  for (const prod of products) {
+    if (prod.isActive === false) continue;
+    for (const v of prod.variants || []) {
+      const skuKey = String(v.sku || '').toUpperCase();
+      if (cleanSkus.includes(skuKey)) {
+        map.set(skuKey, {
+          productSlug: prod.slug,
+          productName: prod.name,
+          sku: skuKey,
+          stock: Math.max(0, Number(v.stock ?? 0)),
+          priceInr: Number(v.priceInr || 0),
+        });
+      }
+    }
+  }
+  return map;
 };

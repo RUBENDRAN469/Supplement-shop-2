@@ -20,6 +20,7 @@ import {
   createCheckoutOrder,
   fetchCheckoutSummary,
   recordRazorpayFailure,
+  validateCheckoutCoupon,
   verifyRazorpayPayment,
 } from '@/services/checkoutService';
 import { validateCartWithServer } from '@/services/cartService';
@@ -78,6 +79,10 @@ export default function CheckoutPage() {
   const [saveNewAddress, setSaveNewAddress] = useState(true);
 
   const [validation, setValidation] = useState(null);
+  const [storePricingConfig, setStorePricingConfig] = useState(null);
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [couponError, setCouponError] = useState('');
   const [gatewayInfo, setGatewayInfo] = useState({
     provider: 'razorpay',
     mode: 'test',
@@ -111,6 +116,9 @@ export default function CheckoutPage() {
 
       if (summaryData?.paymentGateway) {
         setGatewayInfo(summaryData.paymentGateway);
+      }
+      if (summaryData?.storePricingConfig) {
+        setStorePricingConfig(summaryData.storePricingConfig);
       }
 
       const authoritativeCart = liveValidation || summaryData?.cart;
@@ -177,6 +185,7 @@ export default function CheckoutPage() {
     try {
       const payload = {
         paymentMethod: 'razorpay',
+        ...(appliedCoupon?.code ? { couponCode: appliedCoupon.code } : {}),
         idempotencyKey,
         items: cart.map((item) => ({
           productId: item.productId || item.productSlug,
@@ -317,6 +326,23 @@ export default function CheckoutPage() {
   }
 
   const finalOrder = confirmedResult?.order;
+
+  const discountedSubtotal = Math.max(
+    0,
+    Number(summary.subtotalInr || 0) - Number(appliedCoupon?.discountInr || 0)
+  );
+  const shippingConfigured = Boolean(storePricingConfig?.shippingConfigured);
+  const freeThreshold = Number(storePricingConfig?.freeShippingThresholdInr || 0);
+  const shippingCharge =
+    shippingConfigured &&
+    discountedSubtotal > 0 &&
+    (freeThreshold === 0 || discountedSubtotal < freeThreshold)
+      ? Number(storePricingConfig?.shippingChargeInr || 0)
+      : 0;
+  const gstRate = Number(storePricingConfig?.gstRatePercent ?? 0);
+  const gstIncluded = storePricingConfig?.gstIncludedInPrice !== false;
+  const taxCharge = gstRate > 0 && !gstIncluded ? Math.round((discountedSubtotal * gstRate) / 100) : 0;
+  const payableTotal = discountedSubtotal + shippingCharge + taxCharge;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -870,8 +896,8 @@ export default function CheckoutPage() {
                             : paymentStatusState === 'gateway'
                               ? 'Awaiting Gateway Completion...'
                               : gatewayInfo.configured
-                                ? `Pay ${formatInr(summary.estimatedTotalInr)} with Razorpay (Test)`
-                                : `Create Pending Order (${formatInr(summary.estimatedTotalInr)})`}
+                                ? `Pay ${formatInr(payableTotal)} with Razorpay (Test)`
+                                : `Create Pending Order (${formatInr(payableTotal)})`}
                       </Button>
                     </div>
                   </Card>
@@ -887,6 +913,56 @@ export default function CheckoutPage() {
                 Order Summary ({summary.totalUnits} items)
               </h2>
 
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setCouponError('');
+                  if (!couponInput.trim()) return;
+                  try {
+                    const res = await validateCheckoutCoupon({
+                      code: couponInput.trim(),
+                      subtotalInr: summary.subtotalInr,
+                    });
+                    setAppliedCoupon(res);
+                    setIdempotencyKey(createIdempotencyKey());
+                  } catch (err) {
+                    setAppliedCoupon(null);
+                    setCouponError(err.message || 'Invalid coupon code.');
+                  }
+                }}
+                className="mt-4 flex gap-2"
+              >
+                <input
+                  type="text"
+                  value={couponInput}
+                  onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                  placeholder="Promo code (e.g. AUREA10)"
+                  className="flex-1 rounded-xl border border-line bg-surface-primary px-3 py-2 font-mono text-xs uppercase outline-none focus:border-ink-primary"
+                />
+                <button
+                  type="submit"
+                  className="rounded-xl bg-surface-dark px-3.5 py-2 text-xs font-bold text-accent-yellow hover:bg-black"
+                >
+                  Apply
+                </button>
+              </form>
+              {couponError && <p className="mt-1.5 text-xs font-semibold text-red-600">{couponError}</p>}
+              {appliedCoupon && (
+                <div className="mt-2 flex items-center justify-between rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">
+                  <span>Applied {appliedCoupon.code} (− {formatInr(appliedCoupon.discountInr)})</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAppliedCoupon(null);
+                      setCouponInput('');
+                    }}
+                    className="underline"
+                  >
+                    Remove
+                  </button>
+                </div>
+              )}
+
               <div className="mt-4 space-y-2.5 border-b border-line pb-4 text-sm">
                 <div className="flex justify-between text-ink-secondary">
                   <span>MRP Total</span>
@@ -900,17 +976,31 @@ export default function CheckoutPage() {
                     <span className="font-semibold">− {formatInr(summary.totalSavingsInr)}</span>
                   </div>
                 )}
+                {appliedCoupon?.discountInr > 0 && (
+                  <div className="flex justify-between text-emerald-700">
+                    <span>Coupon ({appliedCoupon.code})</span>
+                    <span className="font-semibold">− {formatInr(appliedCoupon.discountInr)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between text-ink-secondary">
                   <span>Trusted Subtotal</span>
-                  <span className="font-bold text-ink-primary">{formatInr(summary.subtotalInr)}</span>
+                  <span className="font-bold text-ink-primary">{formatInr(discountedSubtotal)}</span>
                 </div>
                 <div className="flex justify-between text-ink-secondary">
                   <span>Shipping</span>
-                  <span className="text-xs">Pending rule config (₹0)</span>
+                  <span className="text-xs font-semibold text-ink-primary">
+                    {shippingConfigured
+                      ? shippingCharge === 0
+                        ? 'FREE'
+                        : formatInr(shippingCharge)
+                      : 'Pending rule config (₹0)'}
+                  </span>
                 </div>
                 <div className="flex justify-between text-ink-secondary">
-                  <span>Taxes</span>
-                  <span className="text-xs">Included / Pending tax rule</span>
+                  <span>Taxes {gstRate > 0 ? `(${gstRate}% GST)` : ''}</span>
+                  <span className="text-xs">
+                    {gstIncluded ? 'Included in price' : formatInr(taxCharge)}
+                  </span>
                 </div>
               </div>
 
@@ -919,7 +1009,7 @@ export default function CheckoutPage() {
                   Final Payable
                 </span>
                 <span className="font-heading text-2xl font-bold text-ink-primary">
-                  {formatInr(summary.estimatedTotalInr)}
+                  {formatInr(payableTotal)}
                 </span>
               </div>
 

@@ -3,7 +3,11 @@ import { env } from '../config/env.js';
 import { Cart } from '../models/Cart.model.js';
 import { Wishlist } from '../models/Wishlist.model.js';
 import { devStore } from './devMemoryStore.js';
-import { resolveCatalogProductsByIdentifiers } from './catalog.service.js';
+import { getAvailableSellableBatchStock } from '../admin/services/adminBatch.service.js';
+import {
+  resolveCatalogProductsByIdentifiers,
+  resolveCatalogVariantStockMap,
+} from './catalog.service.js';
 
 const isDbReady = () => mongoose.connection.readyState === 1;
 
@@ -47,6 +51,11 @@ export const validateCartItems = async (rawItems = []) => {
 
   const identifiers = mergedLines.flatMap((i) => [i.productSlug, i.productId].filter(Boolean));
   const products = await resolveCatalogProductsByIdentifiers(identifiers);
+
+  const bundleComponentSkus = products
+    .filter((p) => p.isBundle && Array.isArray(p.bundleItems))
+    .flatMap((p) => p.bundleItems.map((bi) => bi.sku));
+  const bundleStockMap = await resolveCatalogVariantStockMap(bundleComponentSkus);
 
   const byId = new Map(products.map((p) => [String(p._id).toLowerCase(), p]));
   const bySlug = new Map(products.map((p) => [String(p.slug).toLowerCase(), p]));
@@ -108,7 +117,41 @@ export const validateCartItems = async (rawItems = []) => {
       continue;
     }
 
-    const availableStock = Math.max(0, Number(variant.stock ?? 0));
+    let availableStock = Math.max(0, Number(variant.stock ?? 0));
+    let bundleIssueMessage = '';
+    const batchCheck = await getAvailableSellableBatchStock(product.slug, variant.sku);
+    const variantDirectExpired =
+      !batchCheck.hasBatches &&
+      variant.expiryDate &&
+      new Date(variant.expiryDate).getTime() <= Date.now();
+
+    if (variantDirectExpired) {
+      availableStock = 0;
+      bundleIssueMessage = `${product.name} (${variant.flavour}, ${variant.sizeLabel}) batch has expired and cannot be purchased.`;
+    } else if (batchCheck.hasBatches) {
+      availableStock = Math.max(0, Number(batchCheck.sellableStock || 0));
+      if (availableStock <= 0 && batchCheck.hasExpiredBatches) {
+        bundleIssueMessage = `Active non-expired stock for ${product.name} (${variant.flavour}) is unavailable.`;
+      }
+    }
+
+    if (availableStock > 0 && product.isBundle && Array.isArray(product.bundleItems) && product.bundleItems.length > 0) {
+      for (const bi of product.bundleItems) {
+        const compSku = String(bi.sku || '').toUpperCase();
+        const neededQty = Math.max(1, Number(bi.quantity || 1));
+        const compInfo = bundleStockMap.get(compSku);
+        if (!compInfo) {
+          availableStock = 0;
+          bundleIssueMessage = `Bundle component SKU ${compSku} (${bi.productName || 'item'}) is currently unavailable.`;
+          break;
+        }
+        const possibleBundles = Math.floor(compInfo.stock / neededQty);
+        availableStock = Math.min(availableStock, possibleBundles);
+        if (possibleBundles <= 0 && !bundleIssueMessage) {
+          bundleIssueMessage = `Bundle component ${compInfo.productName} (${compSku}) is out of stock.`;
+        }
+      }
+    }
     const unitPrice = Number(variant.priceInr || 0);
     const unitMrp = Number(variant.mrpInr || unitPrice);
     const lineKey = `${product.slug}::${variant.sku}`;
@@ -122,7 +165,9 @@ export const validateCartItems = async (rawItems = []) => {
     if (availableStock <= 0) {
       status = 'out_of_stock';
       validQuantity = 0;
-      message = `${product.name} (${variant.flavour}, ${variant.sizeLabel}) is currently out of stock.`;
+      message =
+        bundleIssueMessage ||
+        `${product.name} (${variant.flavour}, ${variant.sizeLabel}) is currently out of stock.`;
       issues.push({ key: lineKey, type: 'out_of_stock', message });
     } else if (line.quantity > availableStock) {
       status = 'insufficient_stock';

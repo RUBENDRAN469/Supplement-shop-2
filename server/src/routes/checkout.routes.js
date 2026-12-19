@@ -10,8 +10,10 @@ import {
   postRazorpayFailure,
   postRazorpayWebhook,
   postReturnOrder,
+  postValidateCoupon,
   postVerifyRazorpay,
 } from '../controllers/checkout.controller.js';
+import { publicCouponValidateSchema } from '../admin/validators/admin.validator.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { verifyCsrf } from '../middleware/csrf.middleware.js';
 import { validateRequest } from '../middleware/validateRequest.js';
@@ -32,6 +34,13 @@ router.post('/webhooks/razorpay', postRazorpayWebhook);
 
 // Customer Checkout & Payment endpoints
 router.get('/checkout/summary', requireAuth, getCheckout);
+router.post(
+  '/checkout/validate-coupon',
+  requireAuth,
+  verifyCsrf,
+  validateRequest({ body: publicCouponValidateSchema }),
+  postValidateCoupon
+);
 router.post(
   '/checkout/orders',
   requireAuth,

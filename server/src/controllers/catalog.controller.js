@@ -11,6 +11,7 @@ import {
   listProducts,
   validateProductSelection,
 } from '../services/catalog.service.js';
+import { createPublicStockAlert, getStoreSettingsData } from '../admin/services/adminOperations.service.js';
 
 export const getCategories = asyncHandler(async (_req, res) => {
   const categories = await listCategories();
@@ -57,4 +58,16 @@ export const getRelated = asyncHandler(async (req, res) => {
 export const postValidateSelection = asyncHandler(async (req, res) => {
   const verification = await validateProductSelection(req.params.slug, req.body);
   res.status(200).json(new ApiResponse(200, 'Variant and stock verified', verification));
+});
+
+export const getPublicStoreConfig = asyncHandler(async (_req, res) => {
+  const settings = await getStoreSettingsData();
+  res.status(200).json(new ApiResponse(200, 'Store configuration fetched', settings));
+});
+
+export const postProductStockAlert = asyncHandler(async (req, res) => {
+  const entry = await createPublicStockAlert(req.params.slug, req.body);
+  res
+    .status(201)
+    .json(new ApiResponse(201, 'You will be notified when this item is back in stock', entry));
 });

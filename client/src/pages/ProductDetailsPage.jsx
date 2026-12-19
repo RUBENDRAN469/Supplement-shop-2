@@ -10,6 +10,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { apiRequest } from '@/services/apiClient';
 import {
   fetchProductBySlug,
   fetchRelatedProducts,
@@ -48,6 +49,9 @@ export default function ProductDetailsPage() {
   const [loading, setLoading] = useState(true);
   const [relatedLoading, setRelatedLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [alertEmail, setAlertEmail] = useState('');
+  const [alertStatus, setAlertStatus] = useState('');
+  const [alertSubmitting, setAlertSubmitting] = useState(false);
   const [reloadNonce, setReloadNonce] = useState(0);
 
   const [validatingCart, setValidatingCart] = useState(false);
@@ -403,6 +407,54 @@ export default function ProductDetailsPage() {
               <span className="font-bold text-ink-primary">{currentCartQtyForVariant}</span> unit(s)
               of this variant in your bag.
             </p>
+          )}
+
+          {isOutOfStock && activeVariant && (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!alertEmail.trim()) return;
+                setAlertSubmitting(true);
+                setAlertStatus('');
+                try {
+                  await apiRequest(`/products/${encodeURIComponent(product.slug)}/stock-alerts`, {
+                    method: 'POST',
+                    body: { email: alertEmail.trim(), sku: activeVariant.sku },
+                  });
+                  setAlertStatus('Saved! We will notify you once this SKU is restocked.');
+                  setAlertEmail('');
+                } catch (err) {
+                  setAlertStatus(err.message || 'Unable to register restock alert.');
+                } finally {
+                  setAlertSubmitting(false);
+                }
+              }}
+              className="mt-4 rounded-2xl border border-accent-yellowSoft bg-accent-yellowLight/50 p-4"
+            >
+              <p className="font-heading text-xs font-bold uppercase tracking-wider text-ink-primary">
+                Notify Me When Back in Stock ({activeVariant.flavour})
+              </p>
+              <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                <input
+                  type="email"
+                  required
+                  value={alertEmail}
+                  onChange={(e) => setAlertEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="flex-1 rounded-xl border border-line bg-surface-primary px-3 py-2 text-xs outline-none focus:border-ink-primary"
+                />
+                <button
+                  type="submit"
+                  disabled={alertSubmitting}
+                  className="rounded-xl bg-surface-dark px-4 py-2 text-xs font-bold text-accent-yellow hover:bg-black disabled:opacity-60"
+                >
+                  {alertSubmitting ? 'Saving...' : 'Notify Me'}
+                </button>
+              </div>
+              {alertStatus && (
+                <p className="mt-2 text-xs font-semibold text-ink-primary">{alertStatus}</p>
+              )}
+            </form>
           )}
 
           {cartFeedback && (

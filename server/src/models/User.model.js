@@ -29,9 +29,19 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ['customer'],
+      enum: ['customer', 'admin', 'staff', 'inventory_manager'],
       default: 'customer',
-      immutable: true,
+      index: true,
+    },
+    isBlocked: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    blockedReason: {
+      type: String,
+      trim: true,
+      default: '',
     },
     isEmailVerified: {
       type: Boolean,
@@ -59,6 +69,18 @@ const userSchema = new mongoose.Schema(
     },
     lastLoginAt: {
       type: Date,
+    },
+    internalNotes: {
+      type: [
+        {
+          note: { type: String, required: true, trim: true, maxlength: 1500 },
+          authorName: { type: String, trim: true, default: '' },
+          authorEmail: { type: String, trim: true, default: '' },
+          authorRole: { type: String, trim: true, default: '' },
+          createdAt: { type: Date, default: Date.now },
+        },
+      ],
+      default: [],
     },
   },
   { timestamps: true }
