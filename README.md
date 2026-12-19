@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Aurea Nutrition — Premium Supplement E-Commerce Platform
 
 A production-oriented, multi-brand sports nutrition and wellness e-commerce platform built with React, Vite, Tailwind CSS, Framer Motion, Node.js, Express, and MongoDB.
@@ -44,3 +45,6 @@ A production-oriented, multi-brand sports nutrition and wellness e-commerce plat
    npm.cmd run lint
    npm.cmd run build
    ```
+=======
+# Supplement-shop-2
+>>>>>>> c6da659ded7a02630d210ad108bbbd88146217b9
