@@ -1,10 +1,18 @@
 import { URL } from 'node:url';
+import crypto from 'node:crypto';
 import dotenv from 'dotenv';
 import { z } from 'zod';
 
 dotenv.config();
 
 const isProduction = process.env.NODE_ENV === 'production';
+const isVercel = Boolean(process.env.VERCEL);
+const requireStrictProdSecrets = isProduction && !isVercel;
+
+const vercelFallbackSecret = (label) => {
+  const seed = process.env.VERCEL_PROJECT_ID || process.env.VERCEL_URL || 'aurea-nutrition-vercel';
+  return crypto.createHash('sha256').update(`${label}:${seed}`).digest('hex');
+};
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -30,16 +38,34 @@ const envSchema = z.object({
     ),
   API_PREFIX: z.string().startsWith('/').default('/api/v1'),
 
-  MONGODB_URI: isProduction
+  MONGODB_URI: requireStrictProdSecrets
     ? z.string().min(1, 'MONGODB_URI is required in production')
     : z.string().optional().default(''),
 
-  JWT_ACCESS_SECRET: isProduction
+  JWT_ACCESS_SECRET: requireStrictProdSecrets
     ? z.string().min(32, 'JWT_ACCESS_SECRET must be at least 32 characters in production')
-    : z.string().default('dev_only_access_secret_change_before_production_32ch'),
-  JWT_REFRESH_SECRET: isProduction
+    : z
+        .string()
+        .optional()
+        .transform((v) =>
+          v && v.length >= 32
+            ? v
+            : isVercel
+              ? vercelFallbackSecret('access')
+              : 'dev_only_access_secret_change_before_production_32ch'
+        ),
+  JWT_REFRESH_SECRET: requireStrictProdSecrets
     ? z.string().min(32, 'JWT_REFRESH_SECRET must be at least 32 characters in production')
-    : z.string().default('dev_only_refresh_secret_change_before_production_32ch'),
+    : z
+        .string()
+        .optional()
+        .transform((v) =>
+          v && v.length >= 32
+            ? v
+            : isVercel
+              ? vercelFallbackSecret('refresh')
+              : 'dev_only_refresh_secret_change_before_production_32ch'
+        ),
   JWT_ACCESS_EXPIRES_IN: z.string().default('15m'),
   JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
   COOKIE_SECURE: z

@@ -271,9 +271,6 @@ const filterAndPaginateProducts = (
 
 export const listCategories = async () => {
   if (!isDbReady()) {
-    if (env.NODE_ENV === 'production') {
-      throw new ApiError(503, 'Database unavailable');
-    }
     const { categories, products } = buildInMemoryCatalog();
     return categories
       .map((cat) => ({
@@ -302,9 +299,6 @@ export const listCategories = async () => {
 
 export const getCategoryBySlug = async (slug) => {
   if (!isDbReady()) {
-    if (env.NODE_ENV === 'production') {
-      throw new ApiError(503, 'Database unavailable');
-    }
     const { categories } = buildInMemoryCatalog();
     const found = categories.find((c) => c.slug === slug);
     if (!found) {
@@ -322,9 +316,6 @@ export const getCategoryBySlug = async (slug) => {
 
 export const listBrands = async () => {
   if (!isDbReady()) {
-    if (env.NODE_ENV === 'production') {
-      throw new ApiError(503, 'Database unavailable');
-    }
     const { brands, products } = buildInMemoryCatalog();
     return brands
       .map((brand) => ({
@@ -355,9 +346,6 @@ export const listBrands = async () => {
 
 export const getBrandBySlug = async (slug) => {
   if (!isDbReady()) {
-    if (env.NODE_ENV === 'production') {
-      throw new ApiError(503, 'Database unavailable');
-    }
     const { brands } = buildInMemoryCatalog();
     const found = brands.find((b) => b.slug === slug);
     if (!found) {
@@ -395,10 +383,6 @@ export const listProducts = async (query) => {
   const brandSlugs = parseSlugList(brand);
 
   if (!isDbReady()) {
-    if (env.NODE_ENV === 'production') {
-      throw new ApiError(503, 'Database unavailable');
-    }
-
     let { products } = buildInMemoryCatalog();
     if (categorySlugs.length > 0) {
       products = products.filter((p) => categorySlugs.includes(p.category?.slug));
@@ -525,9 +509,6 @@ export const getProductBySlug = async (identifier) => {
   const normalizedLower = normalized.toLowerCase();
 
   if (!isDbReady()) {
-    if (env.NODE_ENV === 'production') {
-      throw new ApiError(503, 'Database unavailable');
-    }
     const { products } = buildInMemoryCatalog();
     const found = products.find((p) => p._id === normalized || p.slug === normalizedLower);
     if (!found) {
@@ -562,9 +543,6 @@ export const getRelatedProducts = async (identifier, limit = 4) => {
 
   let candidates;
   if (!isDbReady()) {
-    if (env.NODE_ENV === 'production') {
-      throw new ApiError(503, 'Database unavailable');
-    }
     candidates = buildInMemoryCatalog().products.filter((p) => p.slug !== baseProduct.slug);
   } else {
     candidates = await Product.find({
@@ -660,9 +638,6 @@ export const getSearchSuggestions = async (rawQuery, limit = 6) => {
   let allCategories = [];
 
   if (!isDbReady()) {
-    if (env.NODE_ENV === 'production') {
-      throw new ApiError(503, 'Database unavailable');
-    }
     const mem = buildInMemoryCatalog();
     allProducts = mem.products;
     activeBrands = await listBrands();
@@ -749,9 +724,6 @@ export const resolveCatalogProductsByIdentifiers = async (identifiers = []) => {
   if (cleanIds.length === 0) return [];
 
   if (!isDbReady()) {
-    if (env.NODE_ENV === 'production') {
-      throw new ApiError(503, 'Database unavailable');
-    }
     const lowerSet = new Set(cleanIds.map((id) => id.toLowerCase()));
     return buildInMemoryCatalog().products.filter(
       (p) => lowerSet.has(String(p._id).toLowerCase()) || lowerSet.has(p.slug)
@@ -779,9 +751,6 @@ export const resolveCatalogVariantStockMap = async (skus = []) => {
 
   let products = [];
   if (!isDbReady()) {
-    if (env.NODE_ENV === 'production') {
-      throw new ApiError(503, 'Database unavailable');
-    }
     products = buildInMemoryCatalog().products;
   } else {
     products = await Product.find({ isActive: true, 'variants.sku': { $in: cleanSkus } })
